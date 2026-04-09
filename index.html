@@ -1,0 +1,3008 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>اختبار بصمة التشتت — ميلاد جديد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+/* ═══════════════════════════════════════════════════
+   1. DESIGN TOKENS
+═══════════════════════════════════════════════════ */
+:root {
+  --navy:         #0D1B2A;
+  --navy-mid:     #162435;
+  --navy-soft:    #1E3045;
+  --gold:         #C9A844;
+  --gold-hi:      #E8C96A;
+  --gold-lo:      #A48228;
+  --gold-pale:    #FBF5DC;
+  --gold-ghost:   #FDF9EE;
+  --white:        #FFFFFF;
+  --off-white:    #F9F8F5;
+  --cream:        #F3F0E8;
+  --grey-1:       #EDEAE3;
+  --grey-2:       #D8D4CB;
+  --grey-3:       #A8A49C;
+  --grey-4:       #6E6B65;
+  --text:         #1A1612;
+  --text-sub:     #4A4740;
+  --text-light:   #8A8680;
+  --success:      #2E8B57;
+  --danger:       #C04040;
+  --warn:         #B8860B;
+  --ease:         cubic-bezier(.4,0,.2,1);
+  --r-sm:         8px;
+  --r:            14px;
+  --r-lg:         20px;
+  --shadow-sm:    0 2px 12px rgba(13,27,42,.06);
+  --shadow:       0 6px 32px rgba(13,27,42,.10);
+  --shadow-lg:    0 16px 64px rgba(13,27,42,.14);
+}
+
+/* ═══════════════════════════════════════════════════
+   2. BASE RESET
+═══════════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing:border-box; margin:0; padding:0 }
+html { scroll-behavior:smooth; -webkit-text-size-adjust:100% }
+body {
+  font-family: 'Tajawal', 'Segoe UI', Tahoma, sans-serif;
+  background: var(--white);
+  color: var(--text);
+  direction: rtl;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.7;
+}
+::selection { background:var(--gold-pale); color:var(--navy) }
+button, input, select, textarea { font-family: inherit }
+img, svg { display:block; max-width:100% }
+
+/* ═══════════════════════════════════════════════════
+   3. ANIMATIONS
+═══════════════════════════════════════════════════ */
+@keyframes fadeUp     { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeIn     { from{opacity:0} to{opacity:1} }
+@keyframes scaleIn    { from{opacity:0;transform:scale(.94)} to{opacity:1;transform:scale(1)} }
+@keyframes shimmer    { 0%,100%{opacity:.5} 50%{opacity:1} }
+@keyframes pulse      { 0%,100%{transform:scale(1)} 50%{transform:scale(1.04)} }
+@keyframes rotateSlow { to{transform:rotate(360deg)} }
+@keyframes countUp    { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+@keyframes slideIn    { from{opacity:0;transform:translateX(24px)} to{opacity:1;transform:translateX(0)} }
+@keyframes fillBar    { from{width:0} to{width:var(--w)} }
+@keyframes glow       { 0%,100%{box-shadow:0 0 0 0 rgba(201,168,68,.35)} 50%{box-shadow:0 0 0 10px rgba(201,168,68,0)} }
+@keyframes scan { 0%{transform:translateY(-100%);opacity:0} 15%{opacity:.3} 85%{opacity:.15} 100%{transform:translateY(1600%);opacity:0} }
+
+/* ═══════════════════════════════════════════════════
+   4. SCREENS SYSTEM
+═══════════════════════════════════════════════════ */
+.screen { display:none; min-height:100vh; flex-direction:column }
+.screen.active { display:flex; animation:fadeIn .45s var(--ease) both }
+
+/* ═══════════════════════════════════════════════════
+   5. SHARED COMPONENTS
+═══════════════════════════════════════════════════ */
+/* Brand bar */
+.brand-bar {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:20px 40px;
+  background:var(--white);
+  border-bottom:1px solid var(--grey-1);
+  flex-shrink:0;
+  position:sticky; top:0; z-index:50;
+}
+.brand-bar.dark {
+  background:var(--navy);
+  border-bottom:1px solid rgba(201,168,68,.15);
+}
+.brand-logo {
+  display:flex; align-items:center; gap:10px;
+  font-weight:800; font-size:14px; letter-spacing:.06em;
+  color:var(--navy);
+}
+.brand-bar.dark .brand-logo { color:var(--white) }
+.brand-gem {
+  width:30px; height:30px;
+  background:linear-gradient(135deg,var(--gold),var(--gold-hi));
+  border-radius:6px;
+  display:grid; place-items:center;
+  transform:rotate(12deg);
+}
+.brand-gem svg { width:14px;height:14px;stroke:#fff;fill:none;stroke-width:2;transform:rotate(-12deg) }
+.brand-tag {
+  font-size:11px; font-weight:500; letter-spacing:.08em;
+  color:var(--grey-3);
+}
+.brand-bar.dark .brand-tag { color:rgba(255,255,255,.3) }
+
+/* Buttons */
+.btn {
+  display:inline-flex; align-items:center; justify-content:center; gap:10px;
+  padding:15px 40px;
+  border:none; outline:none; cursor:pointer;
+  font-family:'Tajawal',sans-serif; font-size:15px; font-weight:700;
+  border-radius:var(--r);
+  transition:all .3s var(--ease);
+  letter-spacing:.03em;
+  position:relative; overflow:hidden;
+}
+.btn::after {
+  content:''; position:absolute; inset:0;
+  background:rgba(255,255,255,0);
+  transition:background .2s;
+}
+.btn:hover::after { background:rgba(255,255,255,.08) }
+.btn:active { transform:scale(.97) }
+.btn svg { width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.2;flex-shrink:0 }
+
+.btn-navy {
+  background:linear-gradient(160deg,var(--navy-mid),var(--navy));
+  color:var(--white);
+  box-shadow:0 4px 20px rgba(13,27,42,.25);
+}
+.btn-navy:hover { transform:translateY(-2px); box-shadow:0 8px 32px rgba(13,27,42,.35) }
+
+.btn-gold {
+  background:linear-gradient(160deg,var(--gold),var(--gold-hi));
+  color:var(--navy);
+  box-shadow:0 4px 20px rgba(201,168,68,.3);
+  font-weight:800;
+}
+.btn-gold:hover { transform:translateY(-2px); box-shadow:0 8px 32px rgba(201,168,68,.45) }
+
+.btn-ghost {
+  background:transparent;
+  color:var(--grey-4);
+  border:1.5px solid var(--grey-2);
+}
+.btn-ghost:hover { border-color:var(--navy); color:var(--navy); background:var(--off-white) }
+
+.btn-ghost-light {
+  background:rgba(255,255,255,.08);
+  color:rgba(255,255,255,.6);
+  border:1px solid rgba(255,255,255,.15);
+}
+.btn-ghost-light:hover { background:rgba(255,255,255,.15); color:var(--white) }
+
+.btn-wide { width:100% }
+.btn-lg { padding:18px 52px; font-size:16px }
+
+/* Forms */
+.form-group { margin-bottom:22px }
+.form-label {
+  display:block; font-size:13px; font-weight:700;
+  letter-spacing:.06em; text-transform:uppercase;
+  color:var(--text-sub); margin-bottom:10px;
+}
+.form-input {
+  width:100%; padding:14px 18px;
+  border:1.5px solid var(--grey-2);
+  border-radius:var(--r-sm);
+  font-family:'Tajawal',sans-serif; font-size:15px;
+  color:var(--text); background:var(--white);
+  direction:rtl; outline:none;
+  transition:border-color .25s, box-shadow .25s;
+}
+.form-input:focus { border-color:var(--gold); box-shadow:0 0 0 3px rgba(201,168,68,.12) }
+.form-input::placeholder { color:var(--grey-3) }
+.form-hint { font-size:12px; color:var(--grey-3); margin-top:6px }
+.form-optional { font-weight:400; color:var(--grey-3); font-size:12px }
+.form-error-msg {
+  font-size:13px; color:var(--danger);
+  background:#FEF0F0;
+  border:1px solid rgba(192,64,64,.2);
+  border-right:3px solid var(--danger);
+  border-radius:var(--r-sm);
+  padding:10px 16px; margin-bottom:16px;
+  display:none;
+}
+.form-error-msg.show { display:block; animation:fadeIn .2s ease }
+
+/* Choice cards */
+.choice-grid { display:grid; gap:10px }
+.choice-grid.cols-2 { grid-template-columns:1fr 1fr }
+.choice-grid.cols-3 { grid-template-columns:repeat(3,1fr) }
+.choice-btn {
+  padding:14px 18px;
+  border:1.5px solid var(--grey-2);
+  border-radius:var(--r);
+  background:var(--white);
+  cursor:pointer;
+  font-family:'Tajawal',sans-serif; font-size:14px; font-weight:500;
+  color:var(--text-sub);
+  text-align:center;
+  transition:all .22s var(--ease);
+  line-height:1.4;
+}
+.choice-btn:hover { border-color:var(--gold); background:var(--gold-ghost); color:var(--navy) }
+.choice-btn.selected {
+  border-color:var(--gold); background:var(--gold-pale);
+  color:var(--navy); font-weight:700;
+  box-shadow:0 0 0 2px rgba(201,168,68,.2);
+}
+
+/* ═══════════════════════════════════════════════════
+   6. SCREEN 1 — WELCOME
+═══════════════════════════════════════════════════ */
+#screen-welcome {
+  background:var(--navy);
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  overflow:hidden;
+}
+#screen-welcome::before {
+  content:'';
+  position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(circle,rgba(201,168,68,.06) 1px,transparent 1px);
+  background-size:44px 44px;
+  -webkit-mask:radial-gradient(ellipse 80% 80% at 50% 50%,black 20%,transparent 70%);
+  mask:radial-gradient(ellipse 80% 80% at 50% 50%,black 20%,transparent 70%);
+}
+.w-geo {
+  position:absolute;inset:0;pointer-events:none;overflow:hidden;
+}
+.w-geo svg { width:100%;height:100%;position:absolute;inset:0 }
+.w-glow {
+  position:absolute;width:500px;height:500px;border-radius:50%;
+  background:radial-gradient(circle,rgba(201,168,68,.09) 0%,transparent 65%);
+  top:-100px;left:50%;transform:translateX(-50%);
+  pointer-events:none;
+  animation:pulse 8s ease-in-out infinite;
+}
+.w-scan {
+  position:absolute;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent 5%,rgba(201,168,68,.2) 50%,transparent 95%);
+  animation:scan 10s ease-in-out 1s infinite;
+  pointer-events:none;
+}
+.welcome-body {
+  position:relative;z-index:2;
+  text-align:center;
+  padding:80px 24px;
+  max-width:680px;
+  animation:fadeUp .7s ease both;
+}
+.w-brand-badge {
+  display:inline-flex;align-items:center;gap:8px;
+  padding:6px 20px;border-radius:100px;
+  border:1px solid rgba(201,168,68,.35);
+  font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:44px;
+}
+.w-brand-badge::before {
+  content:'';width:5px;height:5px;background:var(--gold);border-radius:50%;
+  animation:shimmer 2.5s ease infinite;
+}
+.w-title {
+  font-size:clamp(36px,7vw,70px);font-weight:900;
+  line-height:1.5;letter-spacing:-.01em;
+  color:var(--white);margin-bottom:16px;
+}
+.w-title span {
+  background:linear-gradient(135deg,var(--gold-lo),var(--gold),var(--gold-hi));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  display:inline-block;padding-bottom:14px;margin-bottom:-8px;
+}
+.w-tagline {
+  font-size:clamp(14px,2.2vw,19px);font-weight:400;
+  color:rgba(255,255,255,.45);
+  margin-bottom:52px;line-height:1.75;
+}
+.w-tagline em { font-style:normal;color:rgba(255,255,255,.68) }
+.w-divider {
+  display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:52px;
+}
+.w-divider span { width:60px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent) }
+.w-divider i { display:block;width:5px;height:5px;background:var(--gold);transform:rotate(45deg) }
+.w-meta {
+  display:flex;align-items:center;justify-content:center;
+  gap:0;flex-wrap:wrap;margin-bottom:56px;
+}
+.w-meta-item {
+  display:flex;align-items:center;gap:8px;
+  padding:10px 24px;font-size:12px;letter-spacing:.05em;
+  color:rgba(255,255,255,.38);
+}
+.w-meta-item:not(:last-child) { border-left:1px solid rgba(255,255,255,.08) }
+.w-meta-item svg { width:14px;height:14px;stroke:var(--gold);fill:none;stroke-width:1.8;flex-shrink:0 }
+.w-sub {
+  font-size:12px;color:rgba(255,255,255,.28);margin-top:16px;
+  font-style:italic;
+}
+.welcome-footer {
+  position:absolute;bottom:24px;left:0;right:0;
+  text-align:center;font-size:11px;color:rgba(255,255,255,.15);
+  letter-spacing:.06em;z-index:2;
+}
+
+/* ═══════════════════════════════════════════════════
+   7. SCREEN 2 — INSTRUCTIONS
+═══════════════════════════════════════════════════ */
+#screen-instructions {
+  background:var(--off-white);
+}
+.instr-wrap {
+  flex:1;display:flex;align-items:center;justify-content:center;padding:52px 24px;
+}
+.instr-card {
+  background:var(--white);
+  border-radius:var(--r-lg);
+  padding:60px 56px;
+  max-width:600px;width:100%;
+  box-shadow:var(--shadow);
+  border-top:3px solid var(--gold);
+  position:relative;
+  animation:scaleIn .45s var(--ease) both;
+}
+.instr-eyebrow {
+  font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:12px;
+}
+.instr-title {
+  font-size:clamp(22px,3.5vw,30px);font-weight:900;
+  color:var(--navy);margin-bottom:28px;line-height:1.3;
+}
+.instr-divider {
+  height:1px;
+  background:linear-gradient(90deg,var(--gold),var(--grey-1),transparent);
+  margin-bottom:32px;
+}
+.instr-list { list-style:none;display:flex;flex-direction:column;gap:18px;margin-bottom:44px }
+.instr-list li {
+  display:flex;align-items:flex-start;gap:16px;
+  font-size:14px;color:var(--text-sub);line-height:1.75;
+}
+.instr-num {
+  flex-shrink:0;width:30px;height:30px;
+  border:1.5px solid rgba(201,168,68,.5);
+  border-radius:6px;
+  display:grid;place-items:center;
+  font-weight:800;font-size:14px;color:var(--gold);
+  margin-top:2px;
+  background:var(--gold-ghost);
+}
+.instr-list li strong { color:var(--navy);font-weight:700 }
+.instr-body-text {
+  background:var(--gold-ghost);
+  border:1px solid rgba(201,168,68,.2);
+  border-right:3px solid var(--gold);
+  border-radius:var(--r-sm);
+  padding:16px 20px;
+  font-size:14px;color:var(--text-sub);line-height:1.8;
+  margin-bottom:36px;
+  font-style:italic;
+}
+
+/* ═══════════════════════════════════════════════════
+   8. SCREEN 3 — IDENTITY DATA
+═══════════════════════════════════════════════════ */
+#screen-identity {
+  background:var(--off-white);
+}
+.identity-wrap {
+  flex:1;display:flex;align-items:center;justify-content:center;padding:52px 24px;
+}
+.identity-card {
+  background:var(--white);
+  border-radius:var(--r-lg);
+  padding:56px 52px;
+  max-width:640px;width:100%;
+  box-shadow:var(--shadow);
+  border-top:3px solid var(--gold);
+  animation:scaleIn .45s var(--ease) both;
+}
+.identity-section-title {
+  font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--gold);margin:28px 0 14px;
+  display:flex;align-items:center;gap:8px;
+}
+.identity-section-title::after { content:'';flex:1;height:1px;background:var(--grey-1) }
+#other-stage-wrap { display:none;margin-top:10px }
+
+/* ═══════════════════════════════════════════════════
+   9. SCREEN 4 — QUESTIONS
+═══════════════════════════════════════════════════ */
+#screen-questions { background:var(--off-white) }
+
+/* Progress bar */
+.q-topbar {
+  background:var(--navy);
+  padding:0 48px;
+  position:sticky;top:0;z-index:40;flex-shrink:0;
+}
+.q-topbar-inner {
+  max-width:800px;margin:0 auto;
+  display:flex;align-items:center;height:64px;gap:22px;
+}
+.q-step-label {
+  font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:rgba(255,255,255,.3);white-space:nowrap;
+  min-width:60px;
+}
+.q-step-num {
+  font-size:20px;font-weight:900;color:var(--gold);
+  white-space:nowrap;min-width:48px;
+}
+.q-step-num sup { font-size:12px;color:rgba(255,255,255,.3) }
+.q-prog-track {
+  flex:1;height:3px;background:rgba(255,255,255,.08);
+  border-radius:100px;overflow:visible;position:relative;
+}
+.q-prog-fill {
+  height:100%;border-radius:100px;
+  background:linear-gradient(90deg,var(--gold-lo),var(--gold),var(--gold-hi));
+  transition:width .5s var(--ease);
+  position:relative;
+}
+.q-prog-fill::after {
+  content:'';
+  position:absolute;left:0;top:50%;
+  transform:translate(-50%,-50%);
+  width:10px;height:10px;
+  background:var(--gold-hi);border-radius:50%;
+  box-shadow:0 0 12px rgba(232,201,106,.9);
+}
+.q-prog-pct {
+  font-size:11px;color:rgba(255,255,255,.28);
+  white-space:nowrap;font-weight:700;letter-spacing:.04em;
+}
+
+/* Question card */
+.q-body {
+  flex:1;display:flex;align-items:center;justify-content:center;
+  padding:48px 24px 64px;
+}
+.q-card {
+  background:var(--white);
+  border-radius:var(--r-lg);
+  padding:52px 52px 44px;
+  max-width:700px;width:100%;
+  box-shadow:var(--shadow-lg);
+  border-top:3px solid var(--gold);
+  position:relative;
+  animation:scaleIn .4s var(--ease) both;
+}
+.q-visual {
+  display:flex;justify-content:center;align-items:center;
+  height:80px;margin-bottom:32px;
+}
+.q-visual svg { opacity:.65 }
+.q-text {
+  font-size:clamp(16px,2.6vw,21px);font-weight:700;
+  color:var(--navy);line-height:1.65;margin-bottom:20px;
+}
+.q-helper {
+  background:var(--gold-ghost);
+  border:1px solid rgba(201,168,68,.2);
+  border-right:3px solid var(--gold);
+  border-radius:var(--r-sm);
+  padding:12px 18px;
+  font-size:13px;color:var(--grey-4);line-height:1.7;
+  margin-bottom:36px;font-style:italic;
+}
+.q-helper strong { font-style:normal;color:var(--navy);font-weight:700 }
+
+/* Answer options */
+.q-opts { display:flex;flex-direction:column;gap:9px;margin-bottom:40px }
+.q-opt {
+  display:flex;align-items:center;gap:0;
+  border:1.5px solid var(--grey-2);border-radius:var(--r);
+  background:var(--white);cursor:pointer;
+  transition:all .22s var(--ease);overflow:hidden;
+  position:relative;
+}
+.q-opt-bar { flex-shrink:0;width:4px;height:52px;background:transparent;transition:background .22s;order:0 }
+.q-opt-text { flex:1;padding:14px 18px;font-size:13.5px;font-weight:500;color:var(--grey-4);line-height:1.5;transition:color .22s;order:1 }
+.q-opt-num {
+  flex-shrink:0;width:52px;height:52px;
+  display:grid;place-items:center;
+  border-right:1.5px solid var(--grey-2);
+  font-size:18px;font-weight:700;color:var(--grey-3);
+  background:var(--off-white);transition:all .22s;
+  order:2;
+}
+.q-opt:hover {
+  border-color:rgba(201,168,68,.6);
+  transform:translateX(-2px);
+  box-shadow:0 4px 16px rgba(201,168,68,.1);
+}
+.q-opt:hover .q-opt-text { color:var(--navy) }
+.q-opt:hover .q-opt-num { background:var(--gold-ghost);color:var(--gold);border-color:rgba(201,168,68,.3) }
+.q-opt.selected {
+  border-color:var(--gold);background:var(--gold-pale);
+  box-shadow:0 0 0 2px rgba(201,168,68,.18);
+}
+.q-opt.selected .q-opt-bar { background:var(--gold) }
+.q-opt.selected .q-opt-text { color:var(--navy);font-weight:600 }
+.q-opt.selected .q-opt-num { background:var(--gold);color:var(--navy);border-color:var(--gold);font-weight:800 }
+
+.q-nav { display:flex;align-items:center;justify-content:space-between;gap:16px }
+.q-err {
+  font-size:12px;font-weight:700;color:var(--danger);
+  background:#FEF0F0;border:1px solid rgba(192,64,64,.2);
+  border-right:3px solid var(--danger);
+  border-radius:var(--r-sm);padding:10px 16px;
+  margin-bottom:14px;display:none;letter-spacing:.02em;
+}
+.q-err.show { display:block;animation:fadeIn .2s ease }
+
+/* ═══════════════════════════════════════════════════
+   10. SCREEN 5 — PRE-RESULT FORM
+═══════════════════════════════════════════════════ */
+#screen-preresult { background:var(--off-white) }
+.preresult-wrap {
+  flex:1;display:flex;align-items:center;justify-content:center;padding:52px 24px;
+}
+.preresult-card {
+  background:var(--white);
+  border-radius:var(--r-lg);
+  padding:60px 56px;
+  max-width:540px;width:100%;
+  box-shadow:var(--shadow);
+  border-top:3px solid var(--gold);
+  animation:scaleIn .45s var(--ease) both;
+}
+.preresult-lock {
+  width:52px;height:52px;
+  background:var(--gold-ghost);border:1px solid rgba(201,168,68,.3);
+  border-radius:14px;
+  display:grid;place-items:center;
+  margin-bottom:24px;
+}
+.preresult-lock svg { width:24px;height:24px;stroke:var(--gold);fill:none;stroke-width:2 }
+
+/* ═══════════════════════════════════════════════════
+   11. SCREEN 6 — RESULTS
+═══════════════════════════════════════════════════ */
+#screen-results {
+  background:var(--off-white);
+  flex-direction:column;
+}
+
+/* Results hero */
+.res-hero {
+  background:var(--navy);
+  padding:80px 24px 100px;
+  text-align:center;
+  position:relative;overflow:hidden;
+  flex-shrink:0;
+}
+.res-hero::before {
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(circle,rgba(201,168,68,.055) 1px,transparent 1px);
+  background-size:48px 48px;
+}
+.res-hero::after {
+  content:'';position:absolute;bottom:0;left:10%;right:10%;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+}
+.res-greeting { font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:6px }
+.res-name { font-size:clamp(26px,5vw,42px);font-weight:900;color:var(--white);margin-bottom:8px }
+.res-nickname { font-size:16px;color:var(--gold-hi);margin-bottom:52px;font-style:italic }
+.res-score-wrap {
+  display:inline-flex;flex-direction:column;align-items:center;
+  position:relative;margin-bottom:28px;
+}
+.res-ring-svg { width:180px;height:180px;transform:rotate(-90deg) }
+.res-ring-bg { fill:none;stroke:rgba(255,255,255,.06);stroke-width:6 }
+.res-ring-glow { fill:none;stroke:rgba(201,168,68,.12);stroke-width:16;filter:blur(5px) }
+.res-ring-fill {
+  fill:none;stroke:url(#rg);stroke-width:6;stroke-linecap:round;
+  stroke-dasharray:502.65;stroke-dashoffset:502.65;
+  transition:stroke-dashoffset 1.5s cubic-bezier(.25,.46,.45,.94) .3s;
+}
+.res-ring-text {
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;
+}
+.res-ring-num {
+  font-size:clamp(40px,7vw,52px);font-weight:900;color:var(--white);
+  line-height:1;display:block;
+}
+.res-ring-label { font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.3);display:block;margin-top:5px }
+.res-level-chip {
+  display:inline-flex;align-items:center;gap:6px;
+  padding:8px 24px;border-radius:6px;
+  font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+}
+.chip-limited  { background:rgba(46,139,87,.15);color:#6EDDA8;border:1px solid rgba(46,139,87,.25) }
+.chip-hidden   { background:rgba(201,168,68,.15);color:#E8C96A;border:1px solid rgba(201,168,68,.25) }
+.chip-clear    { background:rgba(230,126,34,.15);color:#F5A660;border:1px solid rgba(230,126,34,.25) }
+.chip-high     { background:rgba(200,80,40,.15);color:#F08070;border:1px solid rgba(200,80,40,.25) }
+.chip-critical { background:rgba(192,40,40,.15);color:#F06060;border:1px solid rgba(192,40,40,.25) }
+
+/* Results body sections */
+.res-body { padding:60px 24px 96px }
+.res-container { max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:24px }
+
+.res-block {
+  background:var(--white);border-radius:var(--r-lg);
+  padding:40px 44px;
+  box-shadow:var(--shadow-sm);
+  border:1px solid var(--grey-1);
+  position:relative;overflow:hidden;
+  opacity:0;transform:translateY(16px);
+  transition:opacity .5s ease, transform .5s ease;
+}
+.res-block.visible { opacity:1;transform:translateY(0) }
+.res-block::before {
+  content:'';position:absolute;top:0;right:0;width:40%;height:2px;
+  background:linear-gradient(90deg,transparent,var(--gold));
+}
+
+.res-block-eyebrow {
+  font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:16px;
+}
+.res-block-title {
+  font-size:18px;font-weight:900;color:var(--navy);margin-bottom:20px;
+}
+
+/* Dimension bars */
+.dim-row { margin-bottom:22px }
+.dim-row:last-child { margin-bottom:0 }
+.dim-header { display:flex;align-items:center;justify-content:space-between;margin-bottom:9px }
+.dim-name { font-size:14px;font-weight:700;color:var(--navy);display:flex;align-items:center;gap:8px }
+.dim-level-tag {
+  font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  padding:2px 9px;border-radius:100px;
+}
+.tag-limited  { background:#E8F8F0;color:#2E8B57 }
+.tag-hidden   { background:#FDF9E7;color:#A07828 }
+.tag-clear    { background:#FEF0E5;color:#D4680A }
+.tag-high     { background:#FDEDEC;color:#C04040 }
+.tag-critical { background:#FDE8E8;color:#A02020 }
+.dim-pct-num { font-size:18px;font-weight:900;color:var(--navy) }
+.dim-track { height:6px;background:var(--grey-1);border-radius:100px;overflow:hidden }
+.dim-bar {
+  height:100%;border-radius:100px;
+  transition:width 1.1s var(--ease);
+  transition-delay:.5s;
+}
+.bar-limited  { background:linear-gradient(90deg,#2E8B57,#6EC58A) }
+.bar-hidden   { background:linear-gradient(90deg,#A07828,#E0B030) }
+.bar-clear    { background:linear-gradient(90deg,#D4680A,#F5A660) }
+.bar-high     { background:linear-gradient(90deg,#C04040,#E06060) }
+.bar-critical { background:linear-gradient(90deg,#A02020,#D04040) }
+
+/* Metrics row */
+.metrics-row { display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px }
+.metric-card {
+  background:var(--off-white);border:1px solid var(--grey-1);
+  border-radius:var(--r);padding:22px;
+  position:relative;overflow:hidden;
+}
+.metric-label { font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--grey-3);margin-bottom:10px }
+.metric-value { font-size:28px;font-weight:900;color:var(--navy);margin-bottom:4px }
+.metric-sub { font-size:12px;color:var(--text-light) }
+.metric-card.gold-metric { background:var(--gold-ghost);border-color:rgba(201,168,68,.3) }
+.metric-card.gold-metric .metric-value { color:var(--gold-lo) }
+
+/* Top 3 cards */
+.top3-grid { display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:20px }
+.top-card {
+  border:1px solid var(--grey-1);border-radius:var(--r);padding:20px;
+  position:relative;overflow:hidden;
+}
+.top-card::after { content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--grey-1) }
+.top-card:first-child { background:var(--gold-ghost);border-color:rgba(201,168,68,.35) }
+.top-card:first-child::after { background:linear-gradient(90deg,var(--gold-lo),var(--gold-hi)) }
+.tc-rank { font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--grey-3);margin-bottom:8px }
+.top-card:first-child .tc-rank { color:var(--gold) }
+.tc-name { font-size:14px;font-weight:900;color:var(--navy);margin-bottom:6px }
+.top-card:first-child .tc-name { color:var(--gold-lo) }
+.tc-pct { font-size:20px;font-weight:900;color:var(--navy) }
+.tc-role { font-size:11px;color:var(--grey-3);margin-top:6px;line-height:1.5 }
+
+/* Deep analysis blocks */
+.deep-dim-block {
+  background:var(--off-white);border:1px solid var(--grey-1);
+  border-right:3px solid var(--gold);
+  border-radius:var(--r);padding:28px 32px;
+  margin-bottom:16px;
+}
+.deep-dim-block:last-child { margin-bottom:0 }
+.deep-dim-header {
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:20px;flex-wrap:wrap;gap:8px;
+}
+.deep-dim-title { font-size:16px;font-weight:900;color:var(--navy) }
+.deep-dim-subtitle { font-size:13px;color:var(--grey-4);font-style:italic }
+.deep-dim-pct-big { font-size:32px;font-weight:900;color:var(--gold) }
+.deep-section { margin-bottom:16px }
+.deep-section:last-child { margin-bottom:0 }
+.deep-section-label {
+  font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--navy);margin-bottom:6px;
+  display:flex;align-items:center;gap:8px;
+}
+.deep-section-label::before {
+  content:'';display:block;width:16px;height:2px;
+  background:var(--gold);border-radius:100px;flex-shrink:0;
+}
+.deep-section p { font-size:13.5px;color:var(--text-sub);line-height:1.8 }
+.deep-section p strong { color:var(--navy);font-weight:700 }
+.deep-spiritual {
+  background:var(--gold-ghost);border:1px solid rgba(201,168,68,.2);
+  border-radius:var(--r-sm);padding:14px 18px;
+  font-size:13px;color:var(--text-sub);line-height:1.8;
+  font-style:italic;
+}
+
+/* Readiness band */
+.readiness-band {
+  background:linear-gradient(135deg,var(--navy),var(--navy-soft));
+  border-radius:var(--r);padding:32px 36px;
+  display:flex;align-items:center;gap:24px;
+  position:relative;overflow:hidden;
+}
+.readiness-band::before {
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+}
+.rb-icon {
+  flex-shrink:0;width:56px;height:56px;
+  border:1px solid rgba(201,168,68,.3);border-radius:14px;
+  display:grid;place-items:center;
+  animation:glow 3s ease infinite;
+}
+.rb-icon svg { width:24px;height:24px;stroke:var(--gold);fill:none;stroke-width:1.8 }
+.rb-info { flex:1 }
+.rb-caption { font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:5px }
+.rb-level { font-size:18px;font-weight:900;color:var(--white);margin-bottom:4px }
+.rb-desc { font-size:12px;color:rgba(255,255,255,.45);line-height:1.6 }
+.rb-pct { font-size:44px;font-weight:900;color:var(--gold-hi);flex-shrink:0 }
+
+/* Pattern cards */
+.pattern-row { display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px }
+.pattern-card { border-radius:var(--r);padding:24px;border:1px solid var(--grey-1) }
+.pattern-card.current { background:var(--off-white) }
+.pattern-card.future { background:var(--gold-ghost);border-color:rgba(201,168,68,.3) }
+.pattern-type { font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--grey-3);margin-bottom:10px }
+.pattern-card.future .pattern-type { color:var(--gold) }
+.pattern-name { font-size:18px;font-weight:900;color:var(--navy) }
+.pattern-card.future .pattern-name { color:var(--gold-lo) }
+.pattern-desc { font-size:12px;color:var(--text-light);margin-top:6px;line-height:1.6 }
+
+/* Priority items */
+.priority-list { display:flex;flex-direction:column;gap:12px }
+.priority-item {
+  display:flex;align-items:center;gap:16px;
+  background:var(--off-white);border:1px solid var(--grey-1);
+  border-radius:var(--r-sm);padding:16px 20px;
+}
+.priority-num {
+  flex-shrink:0;width:32px;height:32px;
+  background:var(--gold);border-radius:50%;
+  display:grid;place-items:center;
+  font-size:14px;font-weight:900;color:var(--navy);
+}
+.priority-dim { font-size:14px;font-weight:700;color:var(--navy) }
+.priority-why { font-size:12px;color:var(--text-light);margin-top:3px }
+
+/* Interpretation */
+.interp-block {
+  background:var(--gold-ghost);border:1px solid rgba(201,168,68,.22);
+  border-radius:var(--r);padding:32px 36px;position:relative;
+}
+.interp-block::before {
+  content:'\201C';position:absolute;top:12px;right:26px;
+  font-size:80px;font-weight:900;
+  color:rgba(201,168,68,.15);line-height:1;
+}
+.interp-block p { font-size:15px;color:var(--navy);line-height:1.9;position:relative;z-index:1 }
+.interp-block p strong { color:var(--gold-lo);font-weight:800 }
+
+/* Quality warning */
+.quality-warn {
+  background:rgba(201,168,68,.07);border:1px solid rgba(201,168,68,.22);
+  border-right:3px solid var(--gold);border-radius:var(--r-sm);
+  padding:18px 22px;font-size:13px;color:var(--grey-4);line-height:1.75;
+  display:none;align-items:flex-start;gap:14px;margin-bottom:4px;
+}
+.quality-warn.show { display:flex }
+.quality-warn svg { flex-shrink:0;width:18px;height:18px;stroke:var(--gold);fill:none;stroke-width:2;margin-top:2px }
+
+/* CTA section */
+.cta-block { text-align:center;padding:12px 0 }
+.cta-pre { font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--grey-3);margin-bottom:20px }
+.cta-context {
+  background:var(--navy);border-radius:var(--r);padding:32px 36px;
+  margin-bottom:24px;text-align:right;
+}
+.cta-journey-title { font-size:16px;font-weight:900;color:var(--gold-hi);margin-bottom:12px }
+.cta-journey-text { font-size:13px;color:rgba(255,255,255,.55);line-height:1.85 }
+.cta-context-nara { font-size:15px;font-style:italic;color:rgba(255,255,255,.45);margin-top:16px;text-align:center }
+.btn-cta-main {
+  background:linear-gradient(135deg,var(--gold-lo),var(--gold),var(--gold-hi));
+  background-size:300% 100%;
+  color:var(--navy);padding:20px 56px;border-radius:var(--r);
+  font-size:16px;letter-spacing:.06em;font-weight:900;
+  box-shadow:0 8px 40px rgba(201,168,68,.4);
+  animation:shimmer 4s ease infinite;
+}
+.btn-cta-main:hover { transform:translateY(-3px);box-shadow:0 16px 56px rgba(201,168,68,.55) }
+
+/* Telegram + PDF */
+.action-row { display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:16px }
+
+/* ═══════════════════════════════════════════════════
+   12. PRINT / PDF STYLES
+═══════════════════════════════════════════════════ */
+#pdf-container { display:none }
+@media print {
+  .screen:not(#screen-results) { display:none }
+  #screen-results { background:white }
+  .res-hero { background:var(--navy);-webkit-print-color-adjust:exact;print-color-adjust:exact }
+  .brand-bar,.cta-block,.action-row,.quality-warn { display:none }
+}
+
+/* ═══════════════════════════════════════════════════
+   13. RESPONSIVE
+═══════════════════════════════════════════════════ */
+@media(max-width:640px){
+  .brand-bar { padding:16px 20px }
+  .instr-card,.identity-card,.preresult-card { padding:36px 24px }
+  .q-card { padding:32px 22px 28px }
+  .res-block { padding:28px 22px }
+  .q-topbar,.q-topbar-inner { padding-left:20px;padding-right:20px }
+  .top3-grid { grid-template-columns:1fr }
+  .metrics-row,.pattern-row { grid-template-columns:1fr }
+  .readiness-band { flex-direction:column;text-align:center }
+  .rb-icon { display:none }
+  .brand-tag,.q-step-label { display:none }
+  .w-meta-item { padding:8px 14px;font-size:11px }
+  .res-hero { padding:60px 20px 72px }
+  .res-body { padding:40px 16px 72px }
+  .deep-dim-block { padding:22px 18px }
+  .cta-context { padding:24px 20px }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════
+     HTML SCREENS
+═══════════════════════════════════════════════════ -->
+
+<!-- SCREEN 1: WELCOME -->
+<section id="screen-welcome" class="screen active">
+  <div class="w-geo">
+    <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="600,60 900,400 600,740 300,400" fill="none" stroke="rgba(201,168,68,.045)" stroke-width="1"/>
+      <polygon points="600,140 840,400 600,660 360,400" fill="none" stroke="rgba(201,168,68,.065)" stroke-width="1"/>
+      <polygon points="600,220 780,400 600,580 420,400" fill="none" stroke="rgba(201,168,68,.09)" stroke-width="1"/>
+      <line x1="0" y1="400" x2="1200" y2="400" stroke="rgba(201,168,68,.03)" stroke-width="1"/>
+      <line x1="600" y1="0" x2="600" y2="800" stroke="rgba(201,168,68,.03)" stroke-width="1"/>
+      <path d="M0,0 L80,0 L80,1.5 L1.5,1.5 L1.5,80 L0,80 Z" fill="rgba(201,168,68,.18)"/>
+      <path d="M1200,0 L1120,0 L1120,1.5 L1198.5,1.5 L1198.5,80 L1200,80 Z" fill="rgba(201,168,68,.18)"/>
+      <path d="M0,800 L80,800 L80,798.5 L1.5,798.5 L1.5,720 L0,720 Z" fill="rgba(201,168,68,.18)"/>
+      <path d="M1200,800 L1120,800 L1120,798.5 L1198.5,798.5 L1198.5,720 L1200,720 Z" fill="rgba(201,168,68,.18)"/>
+      <rect x="597" y="57" width="6" height="6" fill="rgba(201,168,68,.4)" transform="rotate(45 600 60)"/>
+      <rect x="597" y="737" width="6" height="6" fill="rgba(201,168,68,.4)" transform="rotate(45 600 740)"/>
+      <rect x="297" y="397" width="6" height="6" fill="rgba(201,168,68,.25)" transform="rotate(45 300 400)"/>
+      <rect x="897" y="397" width="6" height="6" fill="rgba(201,168,68,.25)" transform="rotate(45 900 400)"/>
+    </svg>
+  </div>
+  <div class="w-glow"></div>
+  <div class="w-scan"></div>
+
+  <div class="welcome-body">
+    <div class="w-brand-badge">ميلاد جديد · تجربة تشخيصية</div>
+
+    <h1 class="w-title">
+      اختبار<br/><span>بصمة التشتت</span>
+    </h1>
+
+    <p class="w-tagline">
+      <em>ليس كل تشتت ظاهرًا...</em><br/>
+      اكتشف ما الذي يسرق انتباهك من الداخل،<br/>واعرف من أين تبدأ استعادة مركزيتك.
+    </p>
+
+    <div class="w-divider"><span></span><i></i><span></span></div>
+
+    <div class="w-meta">
+      <div class="w-meta-item">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        من ٦ إلى ٨ دقائق
+      </div>
+      <div class="w-meta-item">
+        <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+        ٤٠ سؤالاً دقيقًا
+      </div>
+      <div class="w-meta-item">
+        <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        تقرير شخصي فوري
+      </div>
+    </div>
+
+    <button class="btn btn-gold btn-lg" id="btn-start-welcome" onclick="goTo('screen-instructions')">
+      ابدأ كشف البصمة
+      <svg viewBox="0 0 24 24" style="transform:scaleX(-1)"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </button>
+    <p class="w-sub">هذه ليست استبيانًا سريعًا — بل تجربة تشخيصية مصممة بعناية لتقرأ أنماط التشتت في حياتك</p>
+  </div>
+
+  <div class="welcome-footer">© ٢٠٢٥ · ميلاد جديد · جميع الحقوق محفوظة</div>
+</section>
+
+<!-- SCREEN 2: INSTRUCTIONS -->
+<section id="screen-instructions" class="screen">
+  <div class="brand-bar">
+    <div class="brand-logo">
+      <div class="brand-gem"><svg viewBox="0 0 18 18"><polygon points="9,2 16,7 16,11 9,16 2,11 2,7"/></svg></div>
+      بصمة التشتت
+    </div>
+    <span class="brand-tag">قبل أن تبدأ</span>
+  </div>
+  <div class="instr-wrap">
+    <div class="instr-card">
+      <div class="instr-eyebrow">تنبيه قصير قبل كشف البصمة</div>
+      <h2 class="instr-title">اقرأ هذا قبل أن تجيب</h2>
+      <div class="instr-divider"></div>
+      <div class="instr-body-text">
+        هذا الاختبار لا يبحث عن إجابات مثالية، بل عن الحقيقة التي تظهر في أيامك العادية، في قراراتك الصغيرة، وفي اللحظات التي تسرّب فيها نفسك من بين يديك.
+      </div>
+      <ul class="instr-list">
+        <li><div class="instr-num">١</div><div>أجب بناءً على <strong>حالك الغالب في آخر ٣٠ يومًا</strong>، لا كما تتمنى أن تكون.</div></li>
+        <li><div class="instr-num">٢</div><div><strong>لا تجمّل نفسك</strong>. كلما كنت أصدق، كانت النتيجة أشبه بك.</div></li>
+        <li><div class="instr-num">٣</div><div>بعض الأسئلة تبدو بسيطة، <strong>لكنها تقرأ ما وراءها</strong>. لا تحاول توقع النتيجة.</div></li>
+        <li><div class="instr-num">٤</div><div>الاختبار <strong>تشخيص أولي</strong> يساعدك على الفهم — ليس حكمًا نهائيًا عليك.</div></li>
+      </ul>
+      <button class="btn btn-navy btn-wide btn-lg" onclick="goTo('screen-identity')">
+        أنا مستعد
+        <svg viewBox="0 0 24 24" style="transform:scaleX(-1)"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- SCREEN 3: IDENTITY DATA -->
+<section id="screen-identity" class="screen">
+  <div class="brand-bar">
+    <div class="brand-logo">
+      <div class="brand-gem"><svg viewBox="0 0 18 18"><polygon points="9,2 16,7 16,11 9,16 2,11 2,7"/></svg></div>
+      بصمة التشتت
+    </div>
+    <span class="brand-tag">لكي تصبح النتيجة أقرب إليك</span>
+  </div>
+  <div class="identity-wrap">
+    <div class="identity-card">
+      <div class="instr-eyebrow">بياناتك التعريفية</div>
+      <h2 class="instr-title">لكي تصبح النتيجة أقرب إليك</h2>
+      <p style="font-size:13px;color:var(--text-light);margin-bottom:28px;line-height:1.75">
+        هذه البيانات لا تغيّر منطق الاختبار، لكنها تجعل التحليل أقرب إلى واقعك ومرحلتك وطريقتك في العيش.
+      </p>
+
+      <div class="identity-section-title">الجنس</div>
+      <div class="choice-grid cols-2" id="gender-grid">
+        <button class="choice-btn" data-val="male" onclick="selectChoice(this,'gender')">ذكر</button>
+        <button class="choice-btn" data-val="female" onclick="selectChoice(this,'gender')">أنثى</button>
+      </div>
+
+      <div class="identity-section-title">الفئة العمرية</div>
+      <div class="choice-grid cols-3" id="age-grid">
+        <button class="choice-btn" data-val="under18" onclick="selectChoice(this,'age')">أقل من ١٨</button>
+        <button class="choice-btn" data-val="18-22" onclick="selectChoice(this,'age')">١٨ – ٢٢</button>
+        <button class="choice-btn" data-val="23-27" onclick="selectChoice(this,'age')">٢٣ – ٢٧</button>
+        <button class="choice-btn" data-val="28-34" onclick="selectChoice(this,'age')">٢٨ – ٣٤</button>
+        <button class="choice-btn" data-val="35-40" onclick="selectChoice(this,'age')">٣٥ – ٤٠</button>
+        <button class="choice-btn" data-val="over40" onclick="selectChoice(this,'age')">أكبر من ٤٠</button>
+      </div>
+
+      <div class="identity-section-title">أين تقف الآن في حياتك؟</div>
+      <div class="choice-grid" id="life-grid" style="grid-template-columns:1fr 1fr">
+        <button class="choice-btn" data-val="school" onclick="selectChoice(this,'lifeStage')">طالب/طالبة مدرسة</button>
+        <button class="choice-btn" data-val="university" onclick="selectChoice(this,'lifeStage')">طالب/طالبة جامعة</button>
+        <button class="choice-btn" data-val="graduate" onclick="selectChoice(this,'lifeStage')">خريج/خريجة حديثًا</button>
+        <button class="choice-btn" data-val="employee" onclick="selectChoice(this,'lifeStage')">موظف/موظفة</button>
+        <button class="choice-btn" data-val="business" onclick="selectChoice(this,'lifeStage')">صاحب/صاحبة مشروع</button>
+        <button class="choice-btn" data-val="jobseeker" onclick="selectChoice(this,'lifeStage')">باحث/باحثة عن عمل</button>
+        <button class="choice-btn" data-val="premarriage" onclick="selectChoice(this,'lifeStage')">مقبل/مقبلة على زواج</button>
+        <button class="choice-btn" data-val="married" onclick="selectChoice(this,'lifeStage')">متزوج/متزوجة</button>
+        <button class="choice-btn" data-val="family" onclick="selectChoice(this,'lifeStage')">لدي مسؤوليات أسرية</button>
+        <button class="choice-btn" data-val="transition" onclick="selectChoice(this,'lifeStage')">أمرّ بمرحلة انتقالية</button>
+        <button class="choice-btn" data-val="other" onclick="selectChoice(this,'lifeStage');toggleOther()" style="grid-column:1/-1">أخرى</button>
+      </div>
+      <div id="other-stage-wrap">
+        <div class="form-group" style="margin-top:14px">
+          <label class="form-label">اكتب مرحلتك الحالية باختصار <span class="form-optional">— إجباري</span></label>
+          <input class="form-input" type="text" id="other-stage-text" placeholder="اكتب هنا..." oninput="APP_STATE.user.otherStageText=this.value"/>
+          <p class="form-hint">هذا يساعدنا على أن تصبح القراءة أقرب إلى واقعك</p>
+        </div>
+      </div>
+
+      <div class="form-error-msg" id="identity-err">يرجى اختيار الجنس والفئة العمرية والمرحلة الحياتية.</div>
+
+      <button class="btn btn-navy btn-wide btn-lg" style="margin-top:28px" onclick="startQuestions()">
+        ابدأ الآن
+        <svg viewBox="0 0 24 24" style="transform:scaleX(-1)"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- SCREEN 4: QUESTIONS -->
+<section id="screen-questions" class="screen">
+  <div class="q-topbar">
+    <div class="q-topbar-inner">
+      <div class="q-step-label">التقدم</div>
+      <div class="q-step-num" id="q-num">١<sup>/٤٠</sup></div>
+      <div class="q-prog-track">
+        <div class="q-prog-fill" id="q-prog" style="width:2.5%"></div>
+      </div>
+      <div class="q-prog-pct" id="q-pct">٢٪</div>
+    </div>
+  </div>
+  <div class="q-body">
+    <div class="q-card" id="q-card">
+      <div class="q-visual" id="q-visual"></div>
+      <p class="q-text" id="q-text"></p>
+      <div class="q-helper" id="q-helper"></div>
+      <div class="q-opts" id="q-opts"></div>
+      <div class="q-err" id="q-err">يرجى اختيار إجابة قبل المتابعة.</div>
+      <div class="q-nav">
+        <button class="btn btn-ghost" id="btn-prev" onclick="prevQ()">
+          <svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          السابق
+        </button>
+        <button class="btn btn-navy" id="btn-next" onclick="nextQ()">
+          التالي
+          <svg viewBox="0 0 24 24" style="transform:scaleX(-1)"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SCREEN 5: PRE-RESULT -->
+<section id="screen-preresult" class="screen">
+  <div class="brand-bar">
+    <div class="brand-logo">
+      <div class="brand-gem"><svg viewBox="0 0 18 18"><polygon points="9,2 16,7 16,11 9,16 2,11 2,7"/></svg></div>
+      بصمة التشتت
+    </div>
+    <span class="brand-tag">بقيت خطوة أخيرة لفتح تقريرك</span>
+  </div>
+  <div class="preresult-wrap">
+    <div class="preresult-card">
+      <div class="preresult-lock">
+        <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+      </div>
+      <div class="instr-eyebrow">بقيت خطوة أخيرة</div>
+      <h2 class="instr-title">نتيجتك جاهزة تقريبًا</h2>
+      <p style="font-size:13px;color:var(--text-light);margin-bottom:32px;line-height:1.75">
+        بعد هذه الخطوة ستظهر لك قراءة مفصلة عن بصمة التشتت لديك، مع تفسير دقيق لأكثر الأبواب التي تستنزفك الآن.
+      </p>
+      <div class="instr-divider"></div>
+      <div class="form-group">
+        <label class="form-label">الاسم الأول والأخير</label>
+        <input class="form-input" type="text" id="pr-fullname" placeholder="اسمك الكامل" autocomplete="off"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">ما الاسم الذي تحب أن نناديك به؟</label>
+        <input class="form-input" type="text" id="pr-nickname" placeholder="اسم يريحك" autocomplete="off"/>
+        <p class="form-hint">سيظهر هذا الاسم داخل التقرير</p>
+      </div>
+      <div class="form-group">
+        <label class="form-label">البريد الإلكتروني</label>
+        <input class="form-input" type="email" id="pr-email" placeholder="example@email.com" autocomplete="off"/>
+        <p class="form-hint">سنستخدم بريدك فقط لحفظ نتيجتك وتمكينك من الرجوع إليها لاحقًا</p>
+      </div>
+      <div class="form-group">
+        <label class="form-label">رقم الواتساب <span class="form-optional">— اختياري</span></label>
+        <input class="form-input" type="tel" id="pr-whatsapp" placeholder="+966 5XX XXX XXX" autocomplete="off"/>
+        <p class="form-hint">إذا رغبت في الانضمام إلى مجموعة خاصة بمحاربة التشتت</p>
+      </div>
+      <div class="form-error-msg" id="preresult-err">يرجى إدخال الاسم والبريد الإلكتروني بشكل صحيح.</div>
+      <button class="btn btn-gold btn-wide btn-lg" onclick="showResults()">
+        اكشف تقريري الآن
+        <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- SCREEN 6: RESULTS -->
+<section id="screen-results" class="screen">
+  <div class="brand-bar dark">
+    <div class="brand-logo">
+      <div class="brand-gem"><svg viewBox="0 0 18 18"><polygon points="9,2 16,7 16,11 9,16 2,11 2,7"/></svg></div>
+      بصمة التشتت
+    </div>
+    <span class="brand-tag">تقريرك الشخصي</span>
+  </div>
+
+  <div class="res-hero">
+    <p class="res-greeting">نتيجة</p>
+    <h2 class="res-name" id="res-name"></h2>
+    <p class="res-nickname" id="res-nickname"></p>
+
+    <div class="res-score-wrap">
+      <svg class="res-ring-svg" viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#A08228"/><stop offset="50%" stop-color="#C9A844"/><stop offset="100%" stop-color="#E8C96A"/>
+          </linearGradient>
+        </defs>
+        <circle class="res-ring-glow" cx="80" cy="80" r="70"/>
+        <circle class="res-ring-bg" cx="80" cy="80" r="70"/>
+        <circle class="res-ring-fill" cx="80" cy="80" r="70" id="score-ring"/>
+      </svg>
+      <div class="res-ring-text">
+        <span class="res-ring-num" id="res-score-num">0%</span>
+        <span class="res-ring-label">مؤشر التشتت</span>
+      </div>
+    </div>
+
+    <div class="res-level-chip" id="res-level-chip">—</div>
+  </div>
+
+  <div class="res-body">
+    <div class="res-container" id="res-container"></div>
+  </div>
+
+  <div style="text-align:center;padding:20px 24px 40px;font-size:11px;color:var(--grey-3);border-top:1px solid var(--grey-1)">
+    © ٢٠٢٥ · ميلاد جديد · اختبار بصمة التشتت · جميع الحقوق محفوظة
+  </div>
+</section>
+
+<script>
+'use strict';
+
+/* ═══════════════════════════════════════════════════════════════════
+   ██████╗  █████╗ ███████╗███╗   ███╗ █████╗
+   ██╔══██╗██╔══██╗██╔════╝████╗ ████║██╔══██╗
+   ██████╔╝███████║███████╗██╔████╔██║███████║
+   ██╔══██╗██╔══██║╚════██║██║╚██╔╝██║██╔══██║
+   ██████╔╝██║  ██║███████║██║ ╚═╝ ██║██║  ██║
+   ╚═════╝ ╚═╝  ╚═╝╚══════╝╚═╝     ╚═╝╚═╝  ╚═╝
+   اختبار بصمة التشتت — ميلاد جديد
+   النسخة: 2.0 — جاهز للنشر والربط مع Google Sheets
+═══════════════════════════════════════════════════════════════════ */
+
+/* ─────────────────────────────────────────────────────────────────
+   SECTION 0 ▸ DEPLOYMENT CONFIG
+   ↳ ضع رابط Google Apps Script في APPS_SCRIPT_URL لتفعيل الحفظ
+   ↳ ضع رابط صفحة الحجز في BOOKING_URL لتفعيل زر CTA
+   ↳ جميع القيم الأخرى قابلة للتعديل بدون المساس بالكود
+──────────────────────────────────────────────────────────────────── */
+const CONFIG = {
+  /*
+   * ══ Google Sheets ══════════════════════════════════════════════
+   * ضع رابط Google Apps Script هنا لتفعيل الحفظ تلقائيًا.
+   * إذا كان الحقل فارغًا لن يُرسل أي طلب — فقط console.log.
+   */
+  APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycby32rp9yLPZ3HTwDrQ7UC5B_K_oeESKPG2Yqw_NTogVt_b3u4q2R3LzhAi3_XZ8yR2RoA/exec',   // ← تم الربط
+
+  /*
+   * ══ روابط البراند ═════════════════════════════════════════════
+   */
+  TELEGRAM_URL:    'https://t.me/Amrohusein',
+  BOOKING_URL:     '',   // ← رابط صفحة حجز الرحلة
+
+  /*
+   * ══ PDF ════════════════════════════════════════════════════════
+   */
+  PDF_FILE_PREFIX:  'بصمة-التشتت',
+  ENABLE_PDF:       true,
+
+  /*
+   * ══ هوية البراند ══════════════════════════════════════════════
+   */
+  BRAND_NAME: 'ميلاد جديد',
+  BRAND_YEAR: '٢٠٢٥',
+
+  /*
+   * ══ Hooks اختيارية (false حتى يُربط الخدمة الفعلية) ══════════
+   */
+  ENABLE_ANALYTICS:    false,
+  ENABLE_EMAIL:        false,
+};
+
+/* ─────────────────────────────────────────────────────────────────
+   SECTION 1 ▸ APPLICATION STATE
+──────────────────────────────────────────────────────────────────── */
+const APP_STATE = {
+  step:     'welcome',
+  currentQ: 0,
+
+  user: {
+    fullName:      '',
+    nickname:      '',
+    gender:        null,   // 'male' | 'female'
+    age:           null,   // age group string
+    lifeStage:     null,   // life stage string
+    otherStageText:'',
+    email:         '',
+    whatsapp:      '',
+  },
+
+  answers: new Array(40).fill(null),
+
+  /*
+   * ══ TIMING SYSTEM ══════════════════════════════════════════════
+   * جميع هذه الحقول داخلية — لا تظهر للمستخدم أبدًا.
+   * تُرسل كاملةً مع payload لـ Google Sheets للتحليل اللاحق.
+   *
+   * questionsOnlyTimeMs  = من أول سؤال حتى ضغط "إنهاء الاختبار"
+   * fullCompletionTimeMs = من أول سؤال حتى ظهور شاشة النتيجة فعليًا
+   * questionTimes[i]     = الوقت التراكمي الكلي على السؤال i (يتراكم عند الرجوع)
+   */
+  timing: {
+    quizStart:            null,   // Date.now() عند بدء الأسئلة
+    questionsEnd:         null,   // Date.now() عند الإجابة على السؤال الأخير
+    resultShownAt:        null,   // Date.now() عند ظهور شاشة النتيجة
+    questionVisitStart:   null,   // Date.now() عند بدء زيارة السؤال الحالي
+
+    questionTimes: new Array(40).fill(0), // زمن تراكمي (ms) لكل سؤال
+
+    questionsOnlyTimeMs:  0,   // ← مُحسوب عند نهاية الأسئلة
+    fullCompletionTimeMs: 0,   // ← مُحسوب عند ظهور النتيجة
+
+    qualityFlags: {
+      fastCompletionFlag:         false,
+      unusuallySlowResponseFlag:  false,
+      potentialDisengagementFlag: false,
+      straightLiningRisk:         false,
+    },
+  },
+
+  scores: {
+    dimensions:      {},   // درجة كل بُعد 0-100
+    overall:         0,    // متوسط الأبعاد الخمسة
+    readiness:       0,    // الجاهزية
+    quality:         0,    // جودة الإجابة
+    risk:            0,    // درجة الخطر المركبة
+    transformability:0,    // مؤشر القابلية للتحول
+  },
+
+  rankings: {
+    top3: [],              // أعلى 3 أبعاد
+    all:  [],              // جميع الأبعاد مرتبة
+  },
+
+  profile: {
+    readinessLevel:     null,
+    currentPattern:     null,
+    futurePattern:      null,
+    opStyle:            null,
+    thinkingStyle:      null,
+    interventionPriority:[],
+    nickname:           '',
+  },
+};
+
+/* ─────────────────────────────────────────────────────────────────
+   SECTION 2 ▸ DIMENSIONS & SCORING CONFIG
+──────────────────────────────────────────────────────────────────── */
+const DIMENSIONS = {
+  attention:  { id:'attention',  name:'انزلاق الانتباه',   items:[1,2,3,4,5,6],     color:'#4A7FBF' },
+  stimuli:    { id:'stimuli',    name:'سحب المثيرات',       items:[7,8,9,10,11,12],   color:'#C9A844' },
+  execution:  { id:'execution',  name:'هشاشة التنفيذ',      items:[13,14,15,16,17,18],color:'#E07840' },
+  identity:   { id:'identity',   name:'تشتت المركزية',      items:[19,20,21,22,23,24],color:'#8B5E9A' },
+  direction:  { id:'direction',  name:'ضباب الاتجاه',       items:[25,26,27,28,29,30],color:'#5A9A7A' },
+  readiness:  { id:'readiness',  name:'الجاهزية',           items:[31,32,33,34,35,36],color:'#0D1B2A' },
+  quality:    { id:'quality',    name:'جودة الإجابة',       items:[37,38,39,40],      color:'#7A8A9A' },
+};
+
+const DISTRACTION_DIMS = ['attention','stimuli','execution','identity','direction'];
+const REVERSE_ITEMS    = new Set([6, 10, 18, 22, 26, 28, 34]);
+
+const DIM_LEVELS = [
+  { max:19,  key:'limited',  label:'أثر محدود',  tagClass:'tag-limited',  barClass:'bar-limited',  chipClass:'chip-limited'  },
+  { max:39,  key:'hidden',   label:'أثر خفي',    tagClass:'tag-hidden',   barClass:'bar-hidden',   chipClass:'chip-hidden'   },
+  { max:59,  key:'clear',    label:'أثر واضح',   tagClass:'tag-clear',    barClass:'bar-clear',    chipClass:'chip-clear'    },
+  { max:79,  key:'high',     label:'أثر مرتفع',  tagClass:'tag-high',     barClass:'bar-high',     chipClass:'chip-high'     },
+  { max:100, key:'critical', label:'أثر حرج',    tagClass:'tag-critical', barClass:'bar-critical', chipClass:'chip-critical' },
+];
+
+const READINESS_LEVELS = [
+  { min:0,  max:19, label:'غير مستعد',                      desc:'تحتاج إلى تقوية الإرادة والرغبة قبل الدخول في التغيير' },
+  { min:20, max:39, label:'مستعد نسبيًا',                   desc:'لديك استعداد لكنه يحتاج إلى عوامل حسم إضافية' },
+  { min:40, max:54, label:'مستعد بشكل مقبول',               desc:'استعدادك يسمح ببداية حقيقية بشرط الجدية' },
+  { min:55, max:69, label:'جاهز للتغير',                    desc:'أنت في مرحلة جيدة للبدء بخطوات عملية فعلية' },
+  { min:70, max:84, label:'جاهز للخروج من منطقة الراحة',   desc:'لديك من الاستعداد ما يكفي للانتقال إلى مستوى أعلى' },
+  { min:85, max:100,label:'جاهز لإحداث نقلة نوعية',        desc:'أنت في أعلى مستويات الاستعداد للتحول الحقيقي' },
+];
+
+
+/* ─────────────────────────────────────────────────────────────────
+   SECTION 3 ▸ QUESTIONS BANK (40 سؤال، نسختان ذكر/أنثى)
+──────────────────────────────────────────────────────────────────── */
+const QUESTIONS = [
+  // ── انزلاق الانتباه ──────────────────────────────────
+  {
+    m: "أثناء قراءة شيء مهم، أصل إلى نهاية الفقرة ثم أكتشف أنني لم أفهم معناها جيدًا.",
+    f: "أثناء قراءة شيء مهم، أصل إلى نهاية الفقرة ثم أكتشف أنني لم أفهم معناها جيدًا.",
+    helper: "هل تقرأ الكلمات لكن عقلك في مكان آخر؟ فكّر في القراءة اليومية العادية.",
+    dimId: "attention"
+  },
+  {
+    m: "أبدأ شيئًا واضحًا، ثم أجد نفسي انتقلتُ إلى شيء آخر دون أن أقصد.",
+    f: "أبدأ شيئًا واضحًا، ثم أجد نفسي انتقلتِ إلى شيء آخر دون أن أقصدي.",
+    helper: "هل يحدث هذا بشكل تلقائي دون أن تنتبه؟ فكّر في يومك المعتاد لا يومك المثالي.",
+    dimId: "attention"
+  },
+  {
+    m: "أثناء حديث أحدهم معي، أسمع الكلام لكنني لا ألتقط المعنى كاملًا.",
+    f: "أثناء حديث أحدهم معي، أسمع الكلام لكنني لا ألتقط المعنى كاملًا.",
+    helper: "هل تجد نفسك تُومئ وكأنك تفهم بينما ذهنك في مكان آخر تمامًا؟",
+    dimId: "attention"
+  },
+  {
+    m: "إذا توقفتُ عن شيء يحتاج تركيزًا لبضع دقائق، أحتاج وقتًا حتى أرجع إليه كما كنت.",
+    f: "إذا توقفتِ عن شيء يحتاج تركيزًا لبضع دقائق، تحتاجين وقتًا حتى ترجعي إليه كما كنتِ.",
+    helper: "بعد أي مقاطعة صغيرة، كم تحتاج حتى ترجع لنفس عمق التركيز؟",
+    dimId: "attention"
+  },
+  {
+    m: "في الأيام المزدحمة، أشعر أن ذهني مشغول بأشياء كثيرة في الوقت نفسه.",
+    f: "في الأيام المزدحمة، أشعر أن ذهني مشغول بأشياء كثيرة في الوقت نفسه.",
+    helper: "كأن عقلك يُشغّل أكثر من تبويب في آنٍ واحد — هل يحدث هذا غالبًا؟",
+    dimId: "attention"
+  },
+  {
+    m: "أستطيع أن أبقى مع فكرة واحدة حتى أفهمها جيدًا قبل أن أنتقل إلى غيرها. [عكسي]",
+    f: "أستطيع أن أبقى مع فكرة واحدة حتى أفهمها جيدًا قبل أن أنتقل إلى غيرها. [عكسي]",
+    helper: "هذا السؤال عن قدرتك على إكمال التفكير في شيء ما قبل القفز لغيره.",
+    dimId: "attention",
+    reverse: true
+  },
+  // ── سحب المثيرات ─────────────────────────────────────
+  {
+    m: "وجود الهاتف قريبًا مني يجعل إنهاء ما أفعله أصعب، حتى لو لم أستخدمه.",
+    f: "وجود الهاتف قريبًا مني يجعل إنهاء ما أفعله أصعب، حتى لو لم أستخدمه.",
+    helper: "مجرد وجوده بجانبك — لا استخدامه — هل يأخذ جزءًا من انتباهك؟",
+    dimId: "stimuli"
+  },
+  {
+    m: "أفتح الهاتف لشيء واحد، ثم أجد نفسي تنقلتُ بين أكثر من تطبيق دون أن أنتبه.",
+    f: "أفتح الهاتف لشيء واحد، ثم أجد نفسي تنقلتِ بين أكثر من تطبيق دون أن أنتبهي.",
+    helper: "دخلتَ لترسل رسالة فخرجتَ بعد ربع ساعة ولا تذكر لماذا فتحتَه أصلًا؟",
+    dimId: "stimuli"
+  },
+  {
+    m: "حين أجد وقتًا قصيرًا فارغًا، أبحث سريعًا عن شيء أملؤه به، حتى لو لم أكن أحتاجه.",
+    f: "حين أجد وقتًا قصيرًا فارغًا، أبحث سريعًا عن شيء أملؤه به، حتى لو لم أكن أحتاجه.",
+    helper: "هل تجلس بدون شيء تفعله لأكثر من دقيقة؟ أم تشعر بحاجة لملء أي صمت؟",
+    dimId: "stimuli"
+  },
+  {
+    m: "أستطيع تجاهل الإشعارات حتى أنتهي مما أفعله دون أن أشعر بضغط للعودة إليها. [عكسي]",
+    f: "أستطيع تجاهل الإشعارات حتى أنتهي مما أفعله دون أن أشعر بضغط للعودة إليها. [عكسي]",
+    helper: "الإشعارات غير الملحّة — هل تشعر أنك ملزم بالاطلاع عليها فورًا؟",
+    dimId: "stimuli",
+    reverse: true
+  },
+  {
+    m: "الراحة القصيرة عندي تتحول بسهولة إلى وقت أطول مما كنت أريد.",
+    f: "الراحة القصيرة عندي تتحول بسهولة إلى وقت أطول مما كنت أريد.",
+    helper: "قلتَ لنفسك خمس دقائق فصارت أربعين؟ كم يحدث هذا في الأسبوع؟",
+    dimId: "stimuli"
+  },
+  {
+    m: "حين أقرر الابتعاد عن الهاتف قليلًا، أجد أسبابًا صغيرة تجعلني أرجع إليه بسرعة.",
+    f: "حين أقررتِ الابتعاد عن الهاتف قليلًا، تجدين أسبابًا صغيرة تجعلكِ ترجعين إليه بسرعة.",
+    helper: "حتى لو كان السبب 'أتحقق من الوقت فقط' — هل يحدث هذا كثيرًا؟",
+    dimId: "stimuli"
+  },
+  // ── هشاشة التنفيذ ────────────────────────────────────
+  {
+    m: "أبدأ يومي بنية جيدة، لكن خطتي تضعف مع أول إزعاج أو مفاجأة.",
+    f: "أبدأ يومي بنية جيدة، لكن خطتي تضعف مع أول إزعاج أو مفاجأة.",
+    helper: "الصباح رائع، ثم تحدث مشكلة صغيرة فيتغير مسار اليوم كله. هل هذا مألوف؟",
+    dimId: "execution"
+  },
+  {
+    m: "حين أعرف ما هو الأهم، أنشغل غالبًا بما هو أسهل وأخف أولًا.",
+    f: "حين أعرف ما هو الأهم، أنشغل غالبًا بما هو أسهل وأخف أولًا.",
+    helper: "ترتيب القوائم، الرسائل البسيطة، التفاصيل الصغيرة — قبل المهمة الحقيقية؟",
+    dimId: "execution"
+  },
+  {
+    m: "أحتاج غالبًا إلى ضغط من الخارج حتى أبدأ ما أعرف أنه مهم.",
+    f: "أحتاج غالبًا إلى ضغط من الخارج حتى أبدأ ما أعرف أنه مهم.",
+    helper: "موعد نهائي، شخص يتابعك، أو ضغط اجتماعي — هل هذا ما يحركك في الغالب؟",
+    dimId: "execution"
+  },
+  {
+    m: "حتى عندما أعرف ما يجب أن أفعله، قد أؤجله وأذهب إلى ما هو أسهل أو أسرع.",
+    f: "حتى عندما أعرف ما يجب أن أفعله، قد أؤجله وأذهب إلى ما هو أسهل أو أسرع.",
+    helper: "حتى عندما تعرف ما يجب، هل تجد نفسك تذهب إلى الأسهل أولًا؟",
+    dimId: "execution"
+  },
+  {
+    m: "إذا خرجتُ يومًا واحدًا من نظام جيد، يسهل أن أبتعد عنه لأيام أخرى.",
+    f: "إذا خرجتِ يومًا واحدًا من نظام جيد، يسهل أن تبتعدي عنه لأيام أخرى.",
+    helper: "يوم راحة يصبح أسبوع انقطاع؟ كم مرة خسرتَ عادة جيدة بسبب يوم واحد؟",
+    dimId: "execution"
+  },
+  {
+    m: "عندما أحدد وقتًا واضحًا لشيء ما، ألتزم به في الغالب. [عكسي]",
+    f: "عندما أحدد وقتًا واضحًا لشيء ما، ألتزم به في الغالب. [عكسي]",
+    helper: "إذا قلت لنفسك: أعمل حتى الساعة السادسة، هل تفعل ذلك فعلًا في الغالب؟",
+    dimId: "execution",
+    reverse: true
+  },
+  // ── تشتت المركزية ────────────────────────────────────
+  {
+    m: "في مواقف مختلفة، أشعر أحيانًا أنني لست ثابتًا على صورة واحدة واضحة لنفسي.",
+    f: "في مواقف مختلفة، أشعر أحيانًا أنني لست ثابتةً على صورة واحدة واضحة لنفسي.",
+    helper: "شخص مختلف مع أصدقائك، مختلف في العمل، مختلف مع العائلة — دون وعي بالفارق؟",
+    dimId: "identity"
+  },
+  {
+    m: "يتغير ما أراه مهمًا في نفسي بسرعة بحسب الناس الذين أكون معهم أو ما أراه حولي.",
+    f: "يتغير ما أراه مهمًا في نفسي بسرعة بحسب الناس الذين أكون معهم أو ما أراه حولي.",
+    helper: "شاهدتَ شخصًا ناجحًا فأردتَ ما يريد، ثم قابلتَ آخر فتغيّر كل شيء؟",
+    dimId: "identity"
+  },
+  {
+    m: "عندما أسأل نفسي: ما الأمور التي لا أقبل التنازل عنها؟ لا أجد الجواب حاضرًا بسرعة.",
+    f: "عندما أسأل نفسي: ما الأمور التي لا أقبل التنازل عنها؟ لا أجد الجواب حاضرًا بسرعة.",
+    helper: "جرّب الآن: هل تعرف بسرعة ما الأشياء التي لن تتنازل عنها مهما حدث؟",
+    dimId: "identity"
+  },
+  {
+    m: "أعرف بسهولة ما الذي يشبهني فعلًا، وما الذي أفعله فقط لأساير من حولي. [عكسي]",
+    f: "أعرف بسهولة ما الذي يشبهني فعلًا، وما الذي أفعله فقط لأساير من حولي. [عكسي]",
+    helper: "هل تعرف أين تنتهي توقعات الآخرين وأين تبدأ إرادتك أنت بالفعل؟",
+    dimId: "identity",
+    reverse: true
+  },
+  {
+    m: "أتحمس أحيانًا لأهداف تبدو جميلة أمام الناس، ثم أفقد حماسي لها بسرعة.",
+    f: "أتحمس أحيانًا لأهداف تبدو جميلة أمام الناس، ثم أفقد حماسي لها بسرعة.",
+    helper: "هدف أطلقتَه على وسائل التواصل، ثم لم تعد تشعر بارتباط حقيقي به بعد أسبوع؟",
+    dimId: "identity"
+  },
+  {
+    m: "في القرارات المهمة، أحتاج وقتًا طويلًا لأعرف: هل هذا ما أريده أنا، أم ما تأثرت به من حولي؟",
+    f: "في القرارات المهمة، أحتاج وقتًا طويلًا لأعرف: هل هذا ما أريده أنا، أم ما تأثرت به من حولي؟",
+    helper: "قرار الدراسة، العمل، العلاقات — كم منها كان قرارك أنت فعلًا؟",
+    dimId: "identity"
+  },
+  // ── ضباب الاتجاه ─────────────────────────────────────
+  {
+    m: "تمر أسابيع أكون فيها مشغولًا جدًا، لكنني لا أشعر أنني أتقدم فعلًا في شيء مهم.",
+    f: "تمر أسابيع أكون فيها مشغولةً جدًا، لكنني لا أشعر أنني أتقدم فعلًا في شيء مهم.",
+    helper: "حركة كثيرة وتقدم حقيقي قليل. هل هذا وصف دقيق لبعض أسابيعك؟",
+    dimId: "direction"
+  },
+  {
+    m: "أستطيع أن أشرح بوضوح لماذا أفعل ما أفعله الآن في حياتي. [عكسي]",
+    f: "أستطيع أن أشرح بوضوح لماذا أفعل ما أفعله الآن في حياتي. [عكسي]",
+    helper: "لو سألك أحد: لماذا تسلك هذا المسار الآن؟ هل تملك إجابة واضحة وصادقة؟",
+    dimId: "direction",
+    reverse: true
+  },
+  {
+    m: "عندما أنجز شيئًا مهمًا، يضعف أثره بسرعة لأنني لست واضحًا تمامًا إلى أين أمضي.",
+    f: "عندما أنجز شيئًا مهمًا، يضعف أثره بسرعة لأنني لست واضحةً تمامًا إلى أين أمضي.",
+    helper: "الإنجاز يفرحك للحظة ثم يعود الفراغ نفسه. هل هذا مألوف عندك؟",
+    dimId: "direction"
+  },
+  {
+    m: "لدي صورة واضحة لما أريد أن أبنيه في السنة القادمة. [عكسي]",
+    f: "لدي صورة واضحة لما أريد أن أبنيه في السنة القادمة. [عكسي]",
+    helper: "ليس قائمة أمنيات، بل خطة واقعية واضحة فعلًا لمسار الأشهر الاثني عشر القادمة؟",
+    dimId: "direction",
+    reverse: true
+  },
+  {
+    m: "كثير من قراراتي اليومية يحكمها ما هو متاح الآن، أكثر مما يحكمها ما أريد أن أصل إليه حقًا.",
+    f: "كثير من قراراتي اليومية يحكمها ما هو متاح الآن، أكثر مما يحكمها ما أريد أن أصل إليه حقًا.",
+    helper: "التفاعل مع ما يعرض لا مع ما تختار — هل يصف هذا طريقتك في قراراتك اليومية؟",
+    dimId: "direction"
+  },
+  {
+    m: "أشعر أحيانًا أن انشغالي الدائم يؤجل سؤالي الأكبر: إلى أين أمضي؟",
+    f: "أشعر أحيانًا أن انشغالي الدائم يؤجل سؤالي الأكبر: إلى أين أمضي؟",
+    helper: "الانشغال أحيانًا يكون طريقة لتجنب السؤال: ماذا أريد فعلًا من هذه الحياة؟",
+    dimId: "direction"
+  },
+  // ── الجاهزية ─────────────────────────────────────────
+  {
+    m: "إذا رأيتُ خللًا واضحًا في حياتي، أميل إلى أخذ خطوة عملية خلال أيام لا شهور.",
+    f: "إذا رأيتِ خللًا واضحًا في حياتك، تميلين إلى أخذ خطوة عملية خلال أيام لا شهور.",
+    helper: "الفرق بين من يتأمل ومن يتحرك — في الغالب، أنت من أيٍّ منهما؟",
+    dimId: "readiness"
+  },
+  {
+    m: "فكرة الخروج من جوّي المعتاد ليوم كامل من أجل إعادة ترتيب نفسي تبدو مناسبة لي.",
+    f: "فكرة الخروج من جوّي المعتاد ليوم كامل من أجل إعادة ترتيب نفسي تبدو مناسبة لي.",
+    helper: "رحلة يوم واحد بعيدًا عن الروتين لإعادة الترتيب الداخلي — هل الفكرة تجذبك؟",
+    dimId: "readiness"
+  },
+  {
+    m: "أستطيع الالتزام ببرنامج متدرج إذا فهمتُ طريقته ورأيتُ فائدته.",
+    f: "أستطيع الالتزام ببرنامج متدرج إذا فهمتِ طريقته ورأيتِ فائدته.",
+    helper: "ليس برنامجًا قسريًا، بل شيئًا له منطق واضح وفائدة مرئية — هل أنت مستعد لهذا؟",
+    dimId: "readiness"
+  },
+  {
+    m: "أفضل غالبًا أن أبقى كما أنا حتى تتغير الظروف من نفسها. [عكسي]",
+    f: "أفضل غالبًا أن أبقى كما أنا حتى تتغير الظروف من نفسها. [عكسي]",
+    helper: "الانتظار بدلًا من الفعل، الظروف بدلًا من القرار — هل هذا وصف صادق لبعض مواقفك؟",
+    dimId: "readiness",
+    reverse: true
+  },
+  {
+    m: "إذا فهمتُ مشكلتي بوضوح، فأنا مستعدٌّ لبذل جهد منتظم لمعالجتها.",
+    f: "إذا فهمتِ مشكلتكِ بوضوح، فأنتِ مستعدةٌ لبذل جهد منتظم لمعالجتها.",
+    helper: "أن تعرف ثم تتحرك — الصدق في الإجابة هنا هو أساس أي تغيير حقيقي.",
+    dimId: "readiness"
+  },
+  {
+    m: "وجود مجموعة منضبطة تسير في نفس الطريق يساعدني على الاستمرار.",
+    f: "وجود مجموعة منضبطة تسير في نفس الطريق يساعدني على الاستمرار.",
+    helper: "الصحبة والبيئة المنظمة — هل تؤمن بأثرها على قدرتك على الاستمرار؟",
+    dimId: "readiness"
+  },
+  // ── جودة الإجابة ─────────────────────────────────────
+  {
+    m: "لم يحدث في حياتي أن أخّرتُ أمرًا مهمًا وأنا أعرف أنه مهم.",
+    f: "لم يحدث في حياتي أن أخّرتُ أمرًا مهمًا وأنا أعرف أنه مهم.",
+    helper: "هذا السؤال يقيس صدق الإجابات. أجب بصدق تام بغض النظر عن الصورة.",
+    dimId: "quality"
+  },
+  {
+    m: "خلال الشهر الأخير، لم يمر عليّ يوم واحد شعرتُ فيه أن ذهني مزدحم أو مثقل.",
+    f: "خلال الشهر الأخير، لم يمر عليّ يوم واحد شعرتُ فيه أن ذهني مزدحم أو مثقل.",
+    helper: "هذا السؤال يقيس صدق الإجابات. فكّر جيدًا قبل الإجابة.",
+    dimId: "quality"
+  },
+  {
+    m: "عندما أعد نفسي بشيء بسيط، ألتزم به دائمًا دون أي استثناء.",
+    f: "عندما أعد نفسي بشيء بسيط، ألتزم به دائمًا دون أي استثناء.",
+    helper: "هذا السؤال يقيس صدق الإجابات. لا توجد إجابة تجعلك تبدو أفضل — الصدق هو الجواب الصحيح.",
+    dimId: "quality"
+  },
+  {
+    m: "نادرًا ما يتأثر أدائي أو مزاجي، حتى مع قلة النوم أو كثرة المقاطعات.",
+    f: "نادرًا ما يتأثر أدائي أو مزاجي، حتى مع قلة النوم أو كثرة المقاطعات.",
+    helper: "هذا السؤال يقيس صدق الإجابات. تذكّر: لا توجد إجابة مثالية هنا.",
+    dimId: "quality"
+  }
+];
+
+/* ─────────────────────────────────────────────────────────────────
+   SECTION 4 ▸ TEXT LIBRARY (نصوص التقرير والأنماط والمحتوى)
+──────────────────────────────────────────────────────────────────── */
+const TL = {
+  /* Nicknames by readiness + pattern */
+  nicknames: {
+    high: ['يا جميل الروح', 'يا ثاقب الفكر', 'يا صاحب القلب الصادق', 'يا من وضوحك أقرب مما تظن'],
+    med:  ['يا من ما زال فيك بحث صادق', 'يا صاحب الهمة الباحثة', 'يا من يرى أكثر مما يُظهر'],
+    low:  ['يا صاحب النفس التي لم تيأس بعد', 'يا من كل طريق يبدأ بنظرة صادقة'],
+  },
+
+  /* Dimension deep texts */
+  dims: {
+    attention: {
+      subtitle: 'حين يتحرك العقل وحده دون أن تعرف',
+      what: 'انزلاق الانتباه ليس ضعفًا في الذاكرة، بل هو ضعف في صلة الحضور — ذهنك يتحرك وعيناك تتابعان، لكن الوعي الحقيقي في مكان آخر. تقرأ الفقرة وصوتك الداخلي يحكي قصة غيرها.',
+      how: 'تصل إلى نهاية فقرة لم تفهمها. تسمع كلام أحدهم دون أن تمتص معناه. بعد أي مقاطعة صغيرة تحتاج وقتًا لتعود إلى نفس عمق التركيز.',
+      why: 'هذا الباب يشتد عادةً حين يكون الذهن مثقلًا بالهموم أو حين لم يُدرَّب على الحضور. البيئة الرقمية الحديثة تُضعف هذه العضلة بشكل تراكمي كل يوم.',
+      danger: 'الثمن ليس الوقت فقط — الثمن هو المعنى. حين يغيب الانتباه، تصبح الحياة سلسلة من تجارب لم تحضر فيها بحق. والأفكار الحقيقية تأتي للحاضرين فقط.',
+      spiritual: 'حضور القلب هو أساس كل عبادة نافعة وكل فكر منتج. القلب الغائب عن لحظته يضعف أمام كل شاغل — بعض هذا الباب يُعالَج بصلاة ركعتين بحضور كامل.'
+    },
+    stimuli: {
+      subtitle: 'حين يصبح الخارج أقوى من قرارك',
+      what: 'سحب المثيرات هو حين تتحول البيئة من خادمة إلى قائدة. لم تعد أنت من يقرر متى تنتبه، بل أصبحت المثيرات الخارجية هي من تستدعيك وتوجهك دون إذن.',
+      how: 'الهاتف بجانبك يجذب انتباهك حتى لو لم تلمسه. خمس دقائق من الراحة تتحول لنصف ساعة. تفتح تطبيقًا لغرض وتخرج بعد دقائق ولا تعرف لماذا فتحتَه أصلًا.',
+      why: 'نحن نعيش في بيئة مُصممة خصيصًا لخطف الانتباه. لكن الأعمق من ذلك: الإنسان حين يفتقر إلى مركز داخلي قوي يصبح أكثر قابلية للانجذاب لكل ما يأتي من الخارج.',
+      danger: 'تراكمًا ومع الوقت، تضعف قدرتك على الجلوس مع فكرة واحدة أو شخص واحد أو مهمة واحدة. وما يُبنى من قيم ومهارات وعلاقات — يحتاج جلوسًا طويلًا لا تملكه بعد.',
+      spiritual: 'القلب إذا لم يجد ما يجمعه من الداخل صار أسرع استجابةً لما يشتته من الخارج. ذِكر الله هو ذلك المركز الذي يمنحك شيئًا تجلس معه — فتقل حاجتك لملء الفراغ.'
+    },
+    execution: {
+      subtitle: 'حين تعرف ولا تفعل',
+      what: 'هشاشة التنفيذ هي الفجوة بين المعرفة والفعل. أنت لا تفتقر للعلم بما يجب، لكن الخطوة من القناعة إلى الحركة تستلزم طاقة إرادية لا تجدها دائمًا في متناولك.',
+      how: 'يومك يبدأ بنية جيدة ثم تتفكك. تختار الأسهل على الأهم. تنتظر ضغطًا خارجيًا ليحركك. يوم انقطاع يُحوَّل لأسبوع تراجع.',
+      why: 'يتشكل هذا الباب حين تكون الأولويات ضبابية، أو حين تراكمت سلسلة من "الإخفاقات" أضعفت الثقة بالنفس، أو حين غاب النظام الداعم والمساند.',
+      danger: 'تراكم الإرادة غير المُنفَّذة يصبح حملًا نفسيًا ثقيلًا. تبدأ تسمع صوتًا داخليًا يقول: "أنت تعرف لكنك لا تفعل" — وهذا الصوت يأكل الثقة بالنفس من الداخل ببطء.',
+      spiritual: 'التسويف هو استنزاف للوقت الذي لا يعود. وفي الفقه: العزيمة المؤجلة كثيرًا ما تُرفع من القلب. العلاج يبدأ بخطوة صغيرة واحدة مكتملة.'
+    },
+    identity: {
+      subtitle: 'حين لا تعرف من تكون بين الناس',
+      what: 'تشتت المركزية هو حين يفقد الإنسان الخيط الذي يربط نسخه المختلفة في مواقف الحياة. أنت مع كل شخص نسخة مختلفة، وليس لأنك متكيف بذكاء، بل لأن المركز الداخلي لم يتشكل بعد بوضوح.',
+      how: 'قيمك تتغير بسرعة حسب من تلتقي. تتحمس لأهداف جميلة أمام الناس ثم تفقد ارتباطك بها. صعوبة في الإجابة على: ما الذي لا أساوم عليه؟',
+      why: 'يتشكل هذا الباب في مراحل البحث عن الهوية، أو تحت وطأة الضغط الاجتماعي، أو حين كانت البيئة لا تدعم الاستقلالية في التفكير والقرار.',
+      danger: 'الإنسان الذي لا يعرف مركزه يُقاد بسهولة. قراراته الكبرى يصعب أن تكون صادقة. والأهداف التي تبنيها بمحرّك خارجي تنهار حين يغيب ذلك المحرك.',
+      spiritual: 'الهوية الراسخة لا تُبنى بلا مرجعية ثابتة. وأقوى مرجعية يمكن أن يجد فيها الإنسان نفسه هي علاقته بالله ومعرفة مكانته أمامه — فمن عرف ربه عرف نفسه.'
+    },
+    direction: {
+      subtitle: 'حين الحركة كثيرة والتقدم نادر',
+      what: 'ضباب الاتجاه هو حين تفصل الحياة بين الإنجاز والمعنى. أنت تُنجز، تعمل، تتحرك — لكن الشعور بأنك تسير نحو شيء يستحق غائب أو ضعيف.',
+      how: 'أسابيع من الانشغال دون إحساس بالتقدم الحقيقي. الإنجاز يُفرحك لحظة ثم يخفت. قراراتك تسير بمنطق "ما المتاح" لا "ما يخدمني". الحركة الكثيرة تؤجل سؤالًا أكبر.',
+      why: 'يظهر هذا الباب حين تكون الأهداف مستعارة لا شخصية، أو حين لم يأخذ الإنسان وقتًا كافيًا للبقاء مع نفسه وسؤال: إلى أين أريد أن أصل فعلًا؟',
+      danger: 'الإنسان بلا اتجاه كالسفينة بلا بوصلة — تعمل المحركات لكن الوجهة خاطئة. والأخطر أن سنوات تمر وتكتشف لاحقًا أنك كنت مشغولًا جدًا لتتوقف وتسأل: هل أسير في الطريق الصحيح؟',
+      spiritual: 'من لا يعرف لماذا يعيش يعيش ليملأ وقته لا ليبني وجوده. الغاية هي أول ما يمنح الحياة هيكلها — وأوضح غاية يمكن أن يجد فيها الإنسان نفسه هي خلافة الله في الأرض وبناء ما يُرضيه.'
+    }
+  },
+
+  /* Pattern libraries */
+  currentPatterns: {
+    attention: { name:'المتفلت من الحاضر', desc:'يعيش الحياة لكن حضوره فيها منقوص — الأحداث تمر وهو يتابعها من بعيد.' },
+    stimuli:   { name:'أسير المثيرات', desc:'البيئة الخارجية تقود انتباهه قبل أن يقرر هو وجهته.' },
+    execution: { name:'الواعي المؤجّل', desc:'يعرف ما يجب ويؤمن به، لكن المسافة بين المعرفة والفعل تتسع يومًا بعد يوم.' },
+    identity:  { name:'الحائر في نفسه', desc:'يتصرف بطرق مختلفة حسب السياق وليس وفق مركز داخلي واضح.' },
+    direction: { name:'المتحرك بلا وجهة', desc:'طاقة ونشاط وحركة — لكن البوصلة الداخلية لا تشير إلى شيء بعينه.' }
+  },
+  futurePatterns: {
+    attention: { name:'ثابت الحضور', desc:'من قرر أن يعيش اللحظة فعلًا، فصار حضوره أثرًا لا مجرد وجود جسدي.' },
+    stimuli:   { name:'قائد انتباهه', desc:'يوجّه انتباهه بقرار واعٍ، والبيئة تخدمه لا تقوده.' },
+    execution: { name:'الجاد المنجز', desc:'قرّر أن المعرفة بلا فعل خسارة — فأصبح فعله أسبق من أعذاره.' },
+    identity:  { name:'المتزن المستبصر', desc:'يعرف من هو بصرف النظر عمّن حوله، ومركزه ثابت رغم تغيّر السياقات.' },
+    direction: { name:'الثابت ذو المسار', desc:'يعرف إلى أين يسير، فكل حركة عنده تبني لا تملأ.' }
+  },
+
+  /* Operational style patterns */
+  opStyles: {
+    impulsive:   { name:'المندفع المنقطع',    desc:'يبدأ بقوة ويتوقف فجأة — الطاقة حاضرة لكن النظام غائب.' },
+    awaredelay:  { name:'الواعي المؤجّل',     desc:'يدرك المشكلة جيدًا لكن القرار بالتحرك يتأخر دائمًا.' },
+    enthusiast:  { name:'المتحمس المتسرّب',   desc:'يشتعل بسرعة ثم ينطفئ — حماسه حقيقي لكن ثباته ضعيف.' },
+    silentstrain:{ name:'المستنزف الهادئ',    desc:'من الخارج يبدو بخير، لكن الداخل يعاني استنزافًا صامتًا.' },
+    earneststruggle:{ name:'الجاد المتعثّر',  desc:'يريد التغيير بصدق لكن بيئته أو نظامه لا يدعمانه.' },
+    scattered:   { name:'المشتعل غير المنظم', desc:'طاقة كبيرة وأفكار كثيرة لكنها تعمل في كل الاتجاهات في آنٍ واحد.' }
+  },
+
+  /* Thinking style patterns */
+  thinkingStyles: {
+    branching: { name:'تفكير متشعب', desc:'العقل يقفز بين الأفكار بسرعة ويرى روابط كثيرة لكن يصعب عليه التعمق في شيء واحد.' },
+    reactive:  { name:'تفكير تفاعلي', desc:'يستجيب لما يأتيه بدلًا من بناء خطة مستقلة — البيئة تحدد جدول تفكيره.' },
+    avoidant:  { name:'تفكير هارب من المواجهة', desc:'يلجأ للانشغال والتفاصيل الصغيرة تفاديًا للأسئلة الكبيرة.' },
+    hesitant:  { name:'تفكير متردد', desc:'يرى خيارات كثيرة لكن يصعب عليه الحسم — الخوف من الخطأ يعطّل القرار.' },
+    buildable: { name:'تفكير قابل للبناء', desc:'عنده استعداد للتنظيم والبناء المنهجي إذا وُجد له هيكل واضح.' }
+  },
+
+  /* Journey descriptions */
+  journeys: {
+    high:    'رحلة يوم واحد مكثفة تبدأ بتشخيص حي، وتضع أمامك خريطة عملية واضحة للتخلص من أكبر أبواب تشتتك، وتنتهي بقرار ومسار.',
+    medium:  'رحلة يوم واحد تشخيصية تساعدك على ترتيب ما تعرفه وتحويله إلى قرار صادق — قبل أن يستمر التأجيل.',
+    low:     'رحلة يوم واحد تبدأ بالوعي وتنتهي بالقرار — لأن ما يمنع كثيرًا من الناس من التغيير ليس الجهل بل أنهم لم يقرروا بعد قرارًا حقيقيًا.'
+  }
+};
+
+/* ─────────────────────────────────────────────────────────────────
+   SECTION 5 ▸ TIMING ENGINE
+   ─────────────────────────────────────────────────────────────────
+   المبدأ:
+   • كل سؤال له وقت تراكمي — الرجوع إليه يُضيف ولا يُعيد الكتابة.
+   • questionsOnlyTimeMs  → يُغلق عند نهاية السؤال 40.
+   • fullCompletionTimeMs → يُغلق عند ظهور شاشة النتيجة فعليًا.
+   • لا يُكشف أي من هذه الأرقام للمستخدم.
+──────────────────────────────────────────────────────────────────── */
+
+/** بدء توقيت الاختبار (عند أول عرض للأسئلة) */
+function startQuizTimer() {
+  const now = Date.now();
+  APP_STATE.timing.quizStart          = now;
+  APP_STATE.timing.questionVisitStart = now;
+}
+
+/**
+ * تسجيل مغادرة السؤال الحالي.
+ * يُضاف الوقت المُستغرق إلى الرصيد التراكمي للسؤال.
+ * آمن للاستدعاء المتعدد — لا يحدث شيء إذا لم يكن هناك زيارة نشطة.
+ */
+function pauseCurrentQuestion(idx) {
+  const T = APP_STATE.timing;
+  if (T.questionVisitStart === null) return;
+  const elapsed = Date.now() - T.questionVisitStart;
+  if (idx >= 0 && idx < 40) T.questionTimes[idx] += elapsed;
+  T.questionVisitStart = null;
+}
+
+/** بدء تسجيل زيارة جديدة للسؤال */
+function resumeQuestionTimer() {
+  APP_STATE.timing.questionVisitStart = Date.now();
+}
+
+/**
+ * إغلاق مرحلة الأسئلة (بعد الإجابة على السؤال 40).
+ * يُحسب questionsOnlyTimeMs هنا.
+ * fullCompletionTimeMs يبقى مفتوحًا حتى ظهور النتيجة.
+ */
+function finalizeQuestionsTimer(lastIdx) {
+  pauseCurrentQuestion(lastIdx);
+  const T = APP_STATE.timing;
+  T.questionsEnd         = Date.now();
+  T.questionsOnlyTimeMs  = T.questionsEnd - T.quizStart;
+  computeQualityFlags();
+}
+
+/**
+ * إغلاق التوقيت الكامل (يُستدعى من showResults بعد عرض النتيجة).
+ * يُحسب fullCompletionTimeMs = من أول سؤال حتى ظهور النتيجة.
+ */
+function finalizeFullTimer() {
+  const T = APP_STATE.timing;
+  T.resultShownAt        = Date.now();
+  T.fullCompletionTimeMs = T.resultShownAt - (T.quizStart || T.resultShownAt);
+}
+
+/** حساب quality flags — يُستدعى بعد نهاية مرحلة الأسئلة */
+function computeQualityFlags() {
+  const QF      = APP_STATE.timing.qualityFlags;
+  const times   = APP_STATE.timing.questionTimes; // 40-element array
+  const qTime   = APP_STATE.timing.questionsOnlyTimeMs;
+  const answers = APP_STATE.answers;
+
+  /* 1. fastCompletionFlag: أنهى الأسئلة في أقل من 3 دقائق */
+  QF.fastCompletionFlag = qTime > 0 && qTime < 3 * 60_000;
+
+  /* 2. unusuallySlowResponseFlag: متوسط وقت سؤال > 45 ثانية */
+  const nonZero = times.filter(t => t > 0);
+  const avg = nonZero.length ? nonZero.reduce((a, b) => a + b, 0) / nonZero.length : 0;
+  QF.unusuallySlowResponseFlag = avg > 45_000;
+
+  /* 3. potentialDisengagementFlag: 5+ أسئلة متتالية بأقل من 3 ثوانٍ */
+  let streak = 0;
+  for (const t of times) {
+    if (t > 0 && t < 3_000) { if (++streak >= 5) break; }
+    else streak = 0;
+  }
+  QF.potentialDisengagementFlag = streak >= 5;
+
+  /* 4. straightLiningRisk: نفس الإجابة لـ 8 أسئلة متتالية أو أكثر */
+  let same = 1, maxSame = 1;
+  for (let i = 1; i < answers.length; i++) {
+    if (answers[i] !== null && answers[i] === answers[i - 1]) {
+      if (++same > maxSame) maxSame = same;
+    } else same = 1;
+  }
+  QF.straightLiningRisk = maxSame >= 8;
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   SECTION 6 ▸ SCORING ENGINE
+──────────────────────────────────────────────────────────────────── */
+
+/** قلب الدرجة: 1↔5, 2↔4, 3→3 */
+function reverseScore(raw) { return 6 - raw; }
+
+/** الدرجة النهائية للسؤال (مع تطبيق القلب إن لزم) */
+function getFinalScore(qIndex) {
+  const raw  = APP_STATE.answers[qIndex];
+  if (raw === null) return 0;
+  return REVERSE_ITEMS.has(qIndex + 1) ? reverseScore(raw) : raw;
+}
+
+/** درجة البُعد كنسبة مئوية 0-100 */
+function calcDimScore(dimId) {
+  const { items } = DIMENSIONS[dimId];
+  const sum = items.reduce((acc, n) => acc + getFinalScore(n - 1), 0);
+  return Math.round(((sum - items.length) / (items.length * 4)) * 100);
+}
+
+/** مستوى البُعد */
+function getLevel(pct) {
+  return DIM_LEVELS.find(l => pct <= l.max) || DIM_LEVELS.at(-1);
+}
+
+/** مستوى الجاهزية (كائن بـ index) */
+function getReadinessLevel(pct) {
+  for (let i = READINESS_LEVELS.length - 1; i >= 0; i--) {
+    if (pct >= READINESS_LEVELS[i].min)
+      return { ...READINESS_LEVELS[i], index: i + 1 };
+  }
+  return { ...READINESS_LEVELS[0], index: 1 };
+}
+
+/** المحرك الحسابي الرئيسي — يملأ APP_STATE.scores كاملًا */
+function computeAllScores() {
+  const S = APP_STATE.scores;
+
+  // كل الأبعاد
+  for (const id of Object.keys(DIMENSIONS)) S.dimensions[id] = calcDimScore(id);
+
+  // الدرجة الكلية للتشتت (5 أبعاد فقط)
+  S.overall = Math.round(
+    DISTRACTION_DIMS.reduce((sum, id) => sum + S.dimensions[id], 0) / DISTRACTION_DIMS.length
+  );
+  S.readiness = S.dimensions.readiness;
+  S.quality   = S.dimensions.quality;
+
+  // درجة الخطر المركبة
+  const topDim    = Math.max(...DISTRACTION_DIMS.map(id => S.dimensions[id]));
+  const top3Sorted= [...DISTRACTION_DIMS].sort((a,b) => S.dimensions[b] - S.dimensions[a]);
+  const top3avg   = top3Sorted.slice(0,3).reduce((s,id) => s + S.dimensions[id], 0) / 3;
+  const criticals = DISTRACTION_DIMS.filter(id => S.dimensions[id] >= 80).length;
+  const rdGap     = Math.max(0, S.overall - S.readiness);
+
+  S.risk = Math.min(100, Math.round(
+    S.overall * 0.40 + topDim * 0.25 + top3avg * 0.15 + rdGap * 0.15 + criticals * 2.5
+  ));
+
+  // مؤشر القابلية للتحول
+  const qBonus = S.quality > 50 ? 5 : 0;
+  S.transformability = Math.min(100, Math.round(
+    S.readiness * 0.38 +
+    (100 - S.dimensions.identity)   * 0.15 +
+    (100 - S.dimensions.direction)  * 0.12 +
+    S.overall * 0.20 +
+    qBonus +
+    (S.readiness > 60 && S.overall > 50 ? 10 : 0)
+  ));
+
+  // الترتيب
+  APP_STATE.rankings.all = DISTRACTION_DIMS
+    .map(id => ({ id, name: DIMENSIONS[id].name, score: S.dimensions[id] }))
+    .sort((a, b) => b.score - a.score);
+  APP_STATE.rankings.top3 = APP_STATE.rankings.all.slice(0, 3);
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   SECTION 7 ▸ CLASSIFICATION ENGINE
+──────────────────────────────────────────────────────────────────── */
+
+function classifyProfile() {
+  const S   = APP_STATE.scores;
+  const P   = APP_STATE.profile;
+  const top1= APP_STATE.rankings.top3[0];
+  const { execution: ex, stimuli: st, direction: di, attention: at, identity: id } = S.dimensions;
+  const rd  = S.readiness;
+
+  P.readinessLevel = getReadinessLevel(S.readiness);
+  P.currentPattern = TL.currentPatterns[top1.id];
+  P.futurePattern  = TL.futurePatterns[top1.id];
+
+  // نمط الشخصية التشغيلية
+  if      (ex > 65 && st > 65)  P.opStyle = TL.opStyles.impulsive;
+  else if (rd > 55 && ex > 60)  P.opStyle = TL.opStyles.awaredelay;
+  else if (S.overall > 70)      P.opStyle = TL.opStyles.scattered;
+  else if (rd < 40)             P.opStyle = TL.opStyles.silentstrain;
+  else if (rd > 55 && di > 60)  P.opStyle = TL.opStyles.earneststruggle;
+  else                          P.opStyle = TL.opStyles.enthusiast;
+
+  // نمط التفكير
+  if      (at > 65 && id > 60)  P.thinkingStyle = TL.thinkingStyles.branching;
+  else if (st > 65 && ex > 60)  P.thinkingStyle = TL.thinkingStyles.reactive;
+  else if (di > 65)             P.thinkingStyle = TL.thinkingStyles.avoidant;
+  else if (rd < 40)             P.thinkingStyle = TL.thinkingStyles.hesitant;
+  else                          P.thinkingStyle = TL.thinkingStyles.buildable;
+
+  // أولوية التدخل (مُعدَّلة حسب المرحلة الحياتية)
+  const ls = APP_STATE.user.lifeStage;
+  let ranked = [...APP_STATE.rankings.all];
+  if (['transition','graduate','jobseeker','premarriage'].includes(ls)) {
+    const dirIdx = ranked.findIndex(d => d.id === 'direction');
+    if (dirIdx > 0 && ranked[dirIdx].score > 55) {
+      const [dirItem] = ranked.splice(dirIdx, 1);
+      ranked.unshift(dirItem);
+    }
+  }
+  P.interventionPriority = ranked.slice(0, 3);
+
+  // اللقب الجمالي
+  const rIdx = P.readinessLevel.index;
+  const pool = rIdx >= 4 ? TL.nicknames.high : rIdx >= 3 ? TL.nicknames.med : TL.nicknames.low;
+  P.nickname = pool[Math.floor(Math.random() * pool.length)];
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   SECTION 8 ▸ PERSONALIZATION ENGINE
+──────────────────────────────────────────────────────────────────── */
+
+/** النص المناسب للجنس */
+function g(maleText, femaleText) {
+  return APP_STATE.user.gender === 'female' ? femaleText : maleText;
+}
+
+/** الاسم المفضل للعرض */
+function getDisplayName() {
+  const { nickname, fullName } = APP_STATE.user;
+  return (nickname && nickname.trim())
+    ? nickname.trim()
+    : (fullName && fullName.trim().split(' ')[0]) || 'الصديق';
+}
+
+/** سياق المرحلة الحياتية للتقرير */
+function getLifeStageContext() {
+  const map = {
+    school:      'في هذه السن المبكرة، التشتت يُشكّل عادات قد تصعب معالجتها لاحقًا إذا تُركت — لكن الوعي المبكر هو أقوى ميزة عندك.',
+    university:  'المرحلة الجامعية مصممة لزيادة التشتت: حرية مفتوحة، أفكار كثيرة، وهوية لم تتشكل بعد. هذا وقت البناء لا التيه.',
+    graduate:    'الخريج الحديث يواجه ضباب الاتجاه كتحدٍّ محوري — كثرة الخيارات بلا بوصلة داخلية هي أصل كثير من الاستنزاف.',
+    employee:    'الحياة المهنية تُحوّل التشتت إلى استنزاف يومي صامت يمنعك من الشعور بالتقدم الحقيقي رغم العمل المستمر.',
+    business:    'صاحب المشروع يعيش في بيئة مُصممة لمضاعفة التشتت — أفكار لا تنتهي، أولويات متنافسة، وضغط الإنجاز في كل لحظة.',
+    jobseeker:   'مرحلة البحث عن العمل تُضخّم ضباب الاتجاه وتشتت المركزية — حين لا يكون لك دور واضح يصعب أن يكون لك مسار واضح.',
+    premarriage: 'الإقبال على الزواج هو مرحلة انتقالية بامتياز، حيث تتزاحم الأولويات وتختبر هويتك في علاقة جديدة تمامًا.',
+    married:     'الحياة الزوجية تجعل التشتت مضاعفًا — بين مسؤوليات الأسرة وطموحات الذات، يصعب أحيانًا معرفة ما ينتمي لأيهما.',
+    family:      'مسؤوليات الأسرة الواضحة تضع الإنسان أمام استنزاف يومي مستمر — الطاقة محدودة والمطالب لا تتوقف.',
+    transition:  'المراحل الانتقالية هي الأكثر قابلية للتحول لكنها أيضًا الأكثر عرضة للتيه — وهذا التوتر نفسه هو فرصتك.',
+    other:       'مرحلتك الحالية لها خصوصيتها، وما ظهر في هذا التقرير مرتبط بها — حتى لو لم تستطع تصنيفها بكلمة واحدة.',
+  };
+  return map[APP_STATE.user.lifeStage] || map.other;
+}
+
+/** نص CTA بحسب مستوى الجاهزية */
+function getCTAByReadiness(levelIndex) {
+  const options = [
+    { heading:'ربما هذا هو الوقت المناسب تمامًا',    body:'لا تنتظر أن تصبح جاهزًا أكثر. بعض الناس لا ينقصهم وعي إضافي — بل يحتاجون قرارًا واحدًا صادقًا يكسر الجمود.' },
+    { heading:'الرغبة موجودة... يبقى القرار',         body:'فهمتَ ما يجري. الآن السؤال: هل ستكتفي بالفهم أم ستختار أن تتحرك هذه المرة؟' },
+    { heading:'استعدادك حقيقي — استثمره الآن',        body:'لديك من الاستعداد ما يكفي للبداية. لا تؤجل خطوة توضّح لك طريقك.' },
+    { heading:'أنت في لحظة التحرك',                   body:'ما ظهر لك اليوم ليس مجرد معلومة — هو دعوة لأول خطوة عملية حقيقية.' },
+    { heading:'لا تؤجل ما وضح لك',                   body:'أنت تعرف ما يجب. الخطوة الآن — لا بعد التفكير ولا بعد الانشغال.' },
+    { heading:'هذه هي اللحظة',                        body:'أنت في أعلى مستويات الاستعداد. الأشخاص على هذا المستوى من الجاهزية يغيّرون مسارهم عندما يجدون الطريق الصحيح.' },
+  ];
+  return options[Math.min(levelIndex - 1, options.length - 1)];
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   SECTION 9 ▸ VALIDATION ENGINE
+──────────────────────────────────────────────────────────────────── */
+
+/** تحقق من صحة البريد الإلكتروني */
+function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
+}
+
+/** تحقق من بيانات الهوية قبل بداية الأسئلة */
+function validateIdentity() {
+  const { gender, age, lifeStage, otherStageText } = APP_STATE.user;
+  if (!gender)    return 'يرجى اختيار الجنس.';
+  if (!age)       return 'يرجى اختيار الفئة العمرية.';
+  if (!lifeStage) return 'يرجى اختيار المرحلة الحياتية.';
+  // otherStageText مطلوب فقط إذا كانت القيمة الحالية فعلًا 'other'
+  if (lifeStage === 'other' && !otherStageText.trim())
+    return 'يرجى وصف مرحلتك الحياتية باختصار في الحقل أدناه.';
+  return null;
+}
+
+/** تحقق من بيانات ما قبل النتيجة */
+function validatePreResult() {
+  const fullName = document.getElementById('pr-fullname')?.value?.trim() ?? '';
+  const email    = document.getElementById('pr-email')?.value?.trim() ?? '';
+  if (fullName.length < 2) return 'يرجى إدخال الاسم الكامل.';
+  if (!email)              return 'يرجى إدخال البريد الإلكتروني.';
+  if (!isValidEmail(email))return 'البريد الإلكتروني غير صحيح — مثال: name@domain.com';
+  return null;
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   SECTION 10 ▸ DATA LAYER (Payload + Google Sheets)
+──────────────────────────────────────────────────────────────────── */
+
+/**
+ * buildPayload — يبني الـ payload الكامل للإرسال إلى Google Sheets.
+ * • Q1…Q40: إجابة كل سؤال في عمود مستقل
+ * • T1…T40: وقت كل سؤال (ms تراكمي) في عمود مستقل
+ * • questionsOnlyTimeMs / fullCompletionTimeMs: تمييز واضح بين الزمنين
+ */
+function buildPayload() {
+  const U  = APP_STATE.user;
+  const S  = APP_STATE.scores;
+  const R  = APP_STATE.rankings;
+  const P  = APP_STATE.profile;
+  const T  = APP_STATE.timing;
+  const QF = T.qualityFlags;
+  const ans= APP_STATE.answers;
+  const qt = T.questionTimes;
+
+  // حقول Q1-Q40 و T1-T40 مسطّحة (كل في عمود)
+  const flatAnswers = {}, flatTimes = {};
+  for (let i = 0; i < 40; i++) {
+    flatAnswers[`Q${i + 1}`] = ans[i] ?? '';
+    flatTimes[`T${i + 1}`]   = qt[i]  ?? 0;
+  }
+
+  return {
+    /* ── توقيت الإرسال ─────────────────────────── */
+    timestamp: new Date().toISOString(),
+
+    /* ── بيانات المستخدم ───────────────────────── */
+    fullName:       U.fullName,
+    preferredName:  U.nickname,
+    email:          U.email,
+    whatsapp:       U.whatsapp || '',
+    gender:         U.gender,
+    ageGroup:       U.age,
+    lifeStage:      U.lifeStage,
+    otherStageText: U.otherStageText || '',
+
+    /* ── التوقيت (فصل واضح بين الزمنين) ─────────── */
+    questionsOnlyTimeMs:   T.questionsOnlyTimeMs,
+    questionsOnlyTimeSec:  Math.round(T.questionsOnlyTimeMs  / 1000),
+    fullCompletionTimeMs:  T.fullCompletionTimeMs,
+    fullCompletionTimeSec: Math.round(T.fullCompletionTimeMs / 1000),
+
+    /* ── إجابات مسطّحة (Q1…Q40) ───────────────── */
+    ...flatAnswers,
+
+    /* ── أزمنة مسطّحة (T1…T40) ────────────────── */
+    ...flatTimes,
+
+    /* ── نسخ مدمجة للمرجعية السريعة ──────────── */
+    answersCombined:       ans.map(a => a ?? 0).join(','),
+    questionTimesCombined: qt.map(t  => t ?? 0).join(','),
+
+    /* ── الدرجات الأساسية ──────────────────────── */
+    overallScore:          S.overall,
+    riskScore:             S.risk,
+    readinessScore:        S.readiness,
+    qualityScore:          S.quality,
+    transformabilityScore: S.transformability,
+
+    /* ── الأبعاد الخمسة ────────────────────────── */
+    dim_attention: S.dimensions.attention ?? '',
+    dim_stimuli:   S.dimensions.stimuli   ?? '',
+    dim_execution: S.dimensions.execution ?? '',
+    dim_identity:  S.dimensions.identity  ?? '',
+    dim_direction: S.dimensions.direction ?? '',
+
+    /* ── أعلى 3 أبعاد ──────────────────────────── */
+    top1_id:    R.top3[0]?.id    ?? '',
+    top1_name:  R.top3[0]?.name  ?? '',
+    top1_score: R.top3[0]?.score ?? '',
+    top2_id:    R.top3[1]?.id    ?? '',
+    top2_name:  R.top3[1]?.name  ?? '',
+    top2_score: R.top3[1]?.score ?? '',
+    top3_id:    R.top3[2]?.id    ?? '',
+    top3_name:  R.top3[2]?.name  ?? '',
+    top3_score: R.top3[2]?.score ?? '',
+
+    /* ── الأنماط والتصنيفات ─────────────────────── */
+    readinessLevel:       P.readinessLevel?.label       ?? '',
+    readinessIndex:       P.readinessLevel?.index       ?? '',
+    currentPattern:       P.currentPattern?.name        ?? '',
+    futurePattern:        P.futurePattern?.name         ?? '',
+    operationalStyle:     P.opStyle?.name               ?? '',
+    thinkingStyle:        P.thinkingStyle?.name         ?? '',
+    interventionPriority: P.interventionPriority.map(d => d?.name ?? '').join(' | '),
+
+    /* ── Quality Flags ────────────────────────── */
+    flag_fastCompletion:  QF.fastCompletionFlag,
+    flag_unusuallySlow:   QF.unusuallySlowResponseFlag,
+    flag_disengagement:   QF.potentialDisengagementFlag,
+    flag_straightLining:  QF.straightLiningRisk,
+  };
+}
+
+/**
+ * saveLeadData — يرسل البيانات إلى Google Apps Script.
+ *
+ * ملاحظة تقنية مهمة حول no-cors:
+ * بسبب قيود CORS من المتصفح، نستخدم mode:'no-cors' مع Google Apps Script.
+ * هذا يعني أن استجابة الخادم تكون "opaque" — لا يمكن قراءة محتواها.
+ * لذلك: لا يمكن التحقق الفعلي من نجاح الحفظ من جانب المتصفح.
+ * ما نستطيع تأكيده فقط: أن الطلب أُرسل بنجاح دون خطأ شبكي.
+ *
+ * للتحقق الحقيقي: راجع Google Sheets مباشرةً بعد الإرسال.
+ *
+ * HOW TO CONNECT:
+ * ضع رابط Google Apps Script في CONFIG.APPS_SCRIPT_URL أعلى الملف.
+ * كود الاستقبال (Apps Script) موثق في التعليق أسفله.
+ */
+async function saveLeadData() {
+  const payload = buildPayload();
+
+  console.group('[بصمة التشتت] Lead Data');
+  console.log('payload:', payload);
+  console.groupEnd();
+
+  // إذا لم يكن الرابط موجودًا: log وخروج بدون إرسال
+  const url = (CONFIG.APPS_SCRIPT_URL || '').trim();
+  if (!url) {
+    console.log('[بصمة التشتت] Google Sheets: no URL configured. Data logged above only.');
+    return;
+  }
+
+  try {
+    // no-cors مطلوب مع Google Apps Script من صفحة static
+    // الاستجابة ستكون opaque — لا يمكن قراءتها — وهذا طبيعي ومتوقع
+    await fetch(url, {
+      method:  'POST',
+      mode:    'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify(payload),
+    });
+    // لا نقول "نجح" لأننا لا نستطيع التحقق — بل نقول "أُرسل"
+    console.log('[بصمة التشتت] Google Sheets: request sent (no-cors — response unverifiable). Check your Sheet to confirm.');
+  } catch (err) {
+    // خطأ شبكي حقيقي (disconnected, blocked, invalid URL)
+    console.warn('[بصمة التشتت] Google Sheets: network error —', err.message);
+    // تجربة المستخدم لا تتأثر — الخطأ صامت
+  }
+}
+
+/*
+ * ── Google Apps Script — كود الاستقبال ───────────────────────────
+ * انسخ هذا الكود في محرر Apps Script المرتبط بـ Google Sheets:
+ *
+ * function doPost(e) {
+ *   try {
+ *     var data    = JSON.parse(e.postData.contents);
+ *     var sheet   = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+ *     var headers = Object.keys(data);
+ *     if (sheet.getLastRow() === 0) sheet.appendRow(headers);
+ *     sheet.appendRow(headers.map(function(h){ return data[h]; }));
+ *     return ContentService
+ *       .createTextOutput(JSON.stringify({status:'ok'}))
+ *       .setMimeType(ContentService.MimeType.JSON);
+ *   } catch(err) {
+ *     return ContentService
+ *       .createTextOutput(JSON.stringify({status:'error', message: err.message}))
+ *       .setMimeType(ContentService.MimeType.JSON);
+ *   }
+ * }
+ *
+ * بعد النشر: انسخ رابط الـ deployment وضعه في CONFIG.APPS_SCRIPT_URL
+ * ─────────────────────────────────────────────────────────────────
+ */
+
+/* ─────────────────────────────────────────────────────────────────
+   SECTION 11 ▸ UI HELPERS
+──────────────────────────────────────────────────────────────────── */
+
+const ARABIC_NUMS = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+function toAr(n) { return String(n).replace(/\d/g, d => ARABIC_NUMS[+d]); }
+
+function goTo(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+
+function selectChoice(btn, field) {
+  const grid = btn.closest('.choice-grid');
+  grid.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  APP_STATE.user[field] = btn.dataset.val;
+
+  // عند تغيير المرحلة الحياتية: أظهر/أخفِ حقل "أخرى" وامسح قيمته إن لزم
+  if (field === 'lifeStage') {
+    const isOther = btn.dataset.val === 'other';
+    const wrap    = document.getElementById('other-stage-wrap');
+    const inp     = document.getElementById('other-stage-text');
+    wrap.style.display = isOther ? 'block' : 'none';
+    if (!isOther) {
+      APP_STATE.user.otherStageText = '';
+      if (inp) inp.value = '';
+    }
+  }
+}
+
+function toggleOther() {
+  // تُستدعى فقط من onclick على زر "أخرى" للتوافق
+  // المنطق الفعلي صار داخل selectChoice
+  const wrap = document.getElementById('other-stage-wrap');
+  wrap.style.display = APP_STATE.user.lifeStage === 'other' ? 'block' : 'none';
+}
+
+/** رموز بصرية SVG لكل بُعد */
+const DIM_VISUALS = {
+  attention:`<svg width="56" height="56" viewBox="0 0 56 56" fill="none" stroke="#4A7FBF" stroke-width="1.6" stroke-linecap="round"><circle cx="28" cy="28" r="18"/><circle cx="28" cy="28" r="7"/><line x1="28" y1="10" x2="32" y2="4"/><line x1="40" y1="16" x2="46" y2="14"/><line x1="46" y1="28" x2="52" y2="26"/><line x1="40" y1="40" x2="45" y2="44"/></svg>`,
+  stimuli:  `<svg width="56" height="56" viewBox="0 0 56 56" fill="none" stroke="#C9A844" stroke-width="1.6" stroke-linecap="round"><rect x="18" y="8" width="20" height="32" rx="4"/><line x1="28" y1="44" x2="28" y2="46"/><path d="M10 20 Q6 28 10 36" stroke-dasharray="2 2"/><path d="M7 16 Q1 28 7 40" stroke-dasharray="2 2"/><path d="M46 20 Q50 28 46 36" stroke-dasharray="2 2"/><line x1="24" y1="35" x2="32" y2="35"/></svg>`,
+  execution:`<svg width="56" height="56" viewBox="0 0 56 56" fill="none" stroke="#E07840" stroke-width="1.6" stroke-linecap="round"><path d="M14 42 L28 10 L42 42 Z"/><path d="M20 32 L28 16 L36 32" stroke-dasharray="3 2" opacity=".5"/><line x1="23" y1="27" x2="18" y2="30"/><line x1="33" y1="27" x2="38" y2="30"/><circle cx="28" cy="36" r="2" fill="#E07840"/></svg>`,
+  identity: `<svg width="56" height="56" viewBox="0 0 56 56" fill="none" stroke="#8B5E9A" stroke-width="1.6" stroke-linecap="round"><circle cx="28" cy="28" r="7"/><circle cx="12" cy="18" r="4" opacity=".4"/><circle cx="44" cy="18" r="4" opacity=".4"/><circle cx="16" cy="40" r="4" opacity=".4"/><circle cx="40" cy="40" r="4" opacity=".4"/><line x1="28" y1="21" x2="14" y2="20" stroke-dasharray="2 2" opacity=".5"/><line x1="28" y1="21" x2="42" y2="20" stroke-dasharray="2 2" opacity=".5"/><line x1="28" y1="35" x2="18" y2="38" stroke-dasharray="2 2" opacity=".5"/><line x1="28" y1="35" x2="38" y2="38" stroke-dasharray="2 2" opacity=".5"/></svg>`,
+  direction:`<svg width="56" height="56" viewBox="0 0 56 56" fill="none" stroke="#5A9A7A" stroke-width="1.6" stroke-linecap="round"><circle cx="28" cy="28" r="18"/><line x1="28" y1="10" x2="28" y2="46" stroke-dasharray="3 3" opacity=".4"/><line x1="10" y1="28" x2="46" y2="28" stroke-dasharray="3 3" opacity=".4"/><path d="M28 28 L22 12" stroke-width="2.2"/><polygon points="20,8 26,14 22,12" fill="#5A9A7A"/><path d="M28 28 L36 22" stroke-width="1.2" opacity=".4"/><circle cx="28" cy="28" r="3" fill="#5A9A7A"/></svg>`,
+  readiness:`<svg width="56" height="56" viewBox="0 0 56 56" fill="none" stroke="#0D1B2A" stroke-width="1.6" stroke-linecap="round"><path d="M20 48 L20 18 A8 8 0 0 1 36 18 L36 48"/><line x1="14" y1="48" x2="42" y2="48"/><line x1="20" y1="32" x2="36" y2="32"/><path d="M28 10 L28 6 M24 8 L28 4 L32 8"/></svg>`,
+  quality:  `<svg width="56" height="56" viewBox="0 0 56 56" fill="none" stroke="#7A8A9A" stroke-width="1.6" stroke-linecap="round"><line x1="28" y1="8" x2="28" y2="48"/><line x1="14" y1="28" x2="42" y2="28"/><path d="M14 20 L28 28 L42 20"/><path d="M14 36 L28 28 L42 36"/><circle cx="28" cy="28" r="3" fill="#7A8A9A"/></svg>`,
+};
+
+/** عرض السؤال — التوقيت يُدار من nextQ/prevQ/startQuestions */
+function renderQuestion(index) {
+  if (index < 0 || index >= QUESTIONS.length) return;
+
+  const q   = QUESTIONS[index];
+  const card= document.getElementById('q-card');
+  const text= APP_STATE.user.gender === 'female' ? q.f : q.m;
+
+  // تحريك البطاقة
+  card.style.animation = 'none';
+  void card.offsetWidth;
+  card.style.animation = 'scaleIn .38s cubic-bezier(.4,0,.2,1) both';
+
+  // شريط التقدم — (index+1) يضمن 100% في السؤال الأخير
+  const pct = Math.round(((index + 1) / QUESTIONS.length) * 100);
+  document.getElementById('q-num').innerHTML = `${toAr(index + 1)}<sup>/${toAr(QUESTIONS.length)}</sup>`;
+  document.getElementById('q-prog').style.width = pct + '%';
+  document.getElementById('q-pct').textContent  = toAr(pct) + '٪';
+
+  // المحتوى
+  document.getElementById('q-visual').innerHTML = DIM_VISUALS[q.dimId] || '';
+  document.getElementById('q-text').textContent  = text.replace(' [عكسي]', '');
+  document.getElementById('q-helper').innerHTML  = q.helper;
+
+  // خيارات الإجابة
+  const OPTS = [
+    { v:1, t:'لا تنطبق عليّ إطلاقًا' },
+    { v:2, t:'تنطبق عليّ قليلًا'      },
+    { v:3, t:'تنطبق عليّ إلى حدٍّ ما' },
+    { v:4, t:'تنطبق عليّ كثيرًا'       },
+    { v:5, t:'تنطبق عليّ جدًا'         },
+  ];
+  const grid = document.getElementById('q-opts');
+  grid.innerHTML = '';
+  const cur = APP_STATE.answers[index];
+  OPTS.forEach(opt => {
+    const b = document.createElement('button');
+    b.className = 'q-opt' + (cur === opt.v ? ' selected' : '');
+    b.innerHTML = `<div class="q-opt-bar"></div><div class="q-opt-text">${opt.t}</div><div class="q-opt-num">${opt.v}</div>`;
+    b.addEventListener('click', () => {
+      APP_STATE.answers[index] = opt.v;
+      grid.querySelectorAll('.q-opt').forEach((el, i) =>
+        el.classList.toggle('selected', OPTS[i].v === opt.v)
+      );
+      document.getElementById('q-err').classList.remove('show');
+    });
+    grid.appendChild(b);
+  });
+
+  // أزرار التنقل
+  document.getElementById('btn-prev').style.visibility = index === 0 ? 'hidden' : 'visible';
+  const nextBtn = document.getElementById('btn-next');
+  nextBtn.innerHTML = index === QUESTIONS.length - 1
+    ? 'إنهاء الاختبار <svg viewBox="0 0 24 24" style="transform:scaleX(-1)"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>'
+    : 'التالي <svg viewBox="0 0 24 24" style="transform:scaleX(-1)"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>';
+  document.getElementById('q-err').classList.remove('show');
+
+  // ملاحظة: resumeQuestionTimer() يُستدعى من nextQ/prevQ/startQuestions بعد renderQuestion
+}
+
+function animateScoreRing(pct) {
+  const ring = document.getElementById('score-ring');
+  const circ = 439.82; // 2π × 70
+  ring.setAttribute('stroke-dasharray', circ);
+  ring.setAttribute('stroke-dashoffset', circ);
+  setTimeout(() => ring.setAttribute('stroke-dashoffset', circ - (pct / 100) * circ), 400);
+  const el = document.getElementById('res-score-num');
+  let c = 0;
+  const t = setInterval(() => {
+    c += 2;
+    if (c >= pct) { c = pct; clearInterval(t); }
+    el.textContent = toAr(c) + '%';
+  }, 18);
+}
+
+function animateDimBars() {
+  setTimeout(() => {
+    document.querySelectorAll('.dim-bar').forEach(bar => {
+      bar.style.width = bar.dataset.w + '%';
+    });
+  }, 700);
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   SECTION 12 ▸ FLOW CONTROLLERS (Navigation + Screens)
+──────────────────────────────────────────────────────────────────── */
+
+function startQuestions() {
+  const errMsg = validateIdentity();
+  const errEl  = document.getElementById('identity-err');
+  if (errMsg) {
+    errEl.textContent = errMsg;
+    errEl.classList.add('show');
+    return;
+  }
+  errEl.classList.remove('show');
+  APP_STATE.currentQ = 0;
+  goTo('screen-questions');
+  startQuizTimer();          // يبدأ quizStart + questionVisitStart
+  renderQuestion(0);
+  // لا نستدعي resumeQuestionTimer() هنا لأن startQuizTimer() بدأه بالفعل
+}
+
+function nextQ() {
+  const idx = APP_STATE.currentQ;
+
+  if (APP_STATE.answers[idx] === null) {
+    const e = document.getElementById('q-err');
+    e.classList.add('show');
+    setTimeout(() => e.classList.remove('show'), 3000);
+    return;
+  }
+
+  // أوقف توقيت السؤال الحالي وأضف الوقت تراكميًا
+  pauseCurrentQuestion(idx);
+
+  if (idx < QUESTIONS.length - 1) {
+    APP_STATE.currentQ++;
+    renderQuestion(APP_STATE.currentQ);
+    resumeQuestionTimer(); // ابدأ توقيت السؤال التالي
+  } else {
+    // السؤال الأخير — أغلق مرحلة الأسئلة
+    finalizeQuestionsTimer(idx);
+    goTo('screen-preresult');
+  }
+}
+
+function prevQ() {
+  if (APP_STATE.currentQ <= 0) return;
+  // أوقف توقيت السؤال الحالي تراكميًا
+  pauseCurrentQuestion(APP_STATE.currentQ);
+  APP_STATE.currentQ--;
+  renderQuestion(APP_STATE.currentQ);
+  resumeQuestionTimer(); // ابدأ توقيت السؤال السابق (زيارة جديدة)
+}
+
+function showResults() {
+  const errMsg = validatePreResult();
+  const errEl  = document.getElementById('preresult-err');
+  if (errMsg) {
+    errEl.textContent = errMsg;
+    errEl.classList.add('show');
+    setTimeout(() => errEl.classList.remove('show'), 3500);
+    return;
+  }
+  errEl.classList.remove('show');
+
+  APP_STATE.user.fullName = document.getElementById('pr-fullname').value.trim();
+  APP_STATE.user.nickname = document.getElementById('pr-nickname').value.trim()
+                          || APP_STATE.user.fullName.split(' ')[0];
+  APP_STATE.user.email    = document.getElementById('pr-email').value.trim();
+  APP_STATE.user.whatsapp = document.getElementById('pr-whatsapp').value.trim();
+
+  // تشغيل المحركات
+  computeAllScores();
+  classifyProfile();
+
+  // تحديث Hero
+  const name = getDisplayName();
+  document.getElementById('res-name').textContent     = name;
+  document.getElementById('res-nickname').textContent = APP_STATE.profile.nickname || '';
+
+  const S   = APP_STATE.scores;
+  const lvl = getLevel(S.overall);
+  animateScoreRing(S.overall);
+  const chip = document.getElementById('res-level-chip');
+  chip.textContent = lvl.label;
+  chip.className   = 'res-level-chip ' + lvl.chipClass;
+
+  // بناء التقرير
+  buildAllSections();
+  goTo('screen-results');
+  setTimeout(animateDimBars, 800);
+
+  // إغلاق الزمن الكلي (من أول سؤال حتى هذه اللحظة)
+  finalizeFullTimer();
+
+  // إرسال البيانات + Analytics
+  saveLeadData();
+  trackAnalytics('result_shown', { score: S.overall, risk: S.risk });
+  sendResultByEmail();
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   SECTION 13 ▸ REPORT BUILDERS (Modular)
+──────────────────────────────────────────────────────────────────── */
+
+/** دالة بناء التقرير الرئيسية */
+function buildAllSections() {
+  const container = document.getElementById('res-container');
+  container.innerHTML = '';
+
+  const builders = [
+    buildQualityWarningSection,
+    buildMetricsSection,
+    buildTopThreeSection,
+    buildAllDimensionsSection,
+    buildDeepAnalysisSection,
+    buildReadinessSection,
+    buildWhySection,
+    buildPatternsSection,
+    buildInterventionSection,
+    buildJourneySection,
+    buildCTASection,
+  ];
+
+  builders.forEach(fn => {
+    const el = fn();
+    if (el) container.appendChild(el);
+  });
+
+  // Reveal animation via IntersectionObserver
+  const obs = new IntersectionObserver(
+    entries => entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); }
+    }),
+    { threshold: 0.08, rootMargin: '0px 0px -40px 0px' }
+  );
+  container.querySelectorAll('.res-block').forEach(b => obs.observe(b));
+}
+
+/** إنشاء كتلة تقرير موحدة */
+function createBlock(eyebrow, title, html) {
+  const div = document.createElement('div');
+  div.className = 'res-block';
+  div.innerHTML = `
+    ${eyebrow ? `<div class="res-block-eyebrow">${eyebrow}</div>` : ''}
+    ${title   ? `<div class="res-block-title">${title}</div>`     : ''}
+    ${html}`;
+  return div;
+}
+
+function buildQualityWarningSection() {
+  const qAvg = [37,38,39,40].reduce((a,n) => a + (APP_STATE.answers[n-1] || 0), 0) / 4;
+  if (qAvg < 3.8) return null;
+  const div = document.createElement('div');
+  div.className = 'res-block quality-warn show visible';
+  div.innerHTML = `
+    <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    <div><strong>ملاحظة حول جودة الإجابة —</strong>
+    تشير بعض إجاباتك إلى احتمال الميل نحو تقديم صورة أفضل من الواقع.
+    النتيجة صحيحة لكنها قد تكون أقل دقة. الصدق في قراءة هذا التقرير سيمنحك قيمة أكبر.</div>`;
+  return div;
+}
+
+function buildMetricsSection() {
+  const S = APP_STATE.scores;
+  const rLv = getLevel(S.risk);
+  const tLv = S.transformability >= 70 ? 'عالية جدًا'
+            : S.transformability >= 55 ? 'جيدة'
+            : S.transformability >= 40 ? 'واعدة'
+            : S.transformability >= 25 ? 'ناشئة' : 'منخفضة';
+  return createBlock('الأرقام الجوهرية', null, `
+    <div class="metrics-row">
+      <div class="metric-card gold-metric">
+        <div class="metric-label">درجة الخطر الحالية</div>
+        <div class="metric-value">${S.risk}%</div>
+        <div class="metric-sub">${rLv.label}</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">مؤشر القابلية للتحول</div>
+        <div class="metric-value">${S.transformability}%</div>
+        <div class="metric-sub">${tLv}</div>
+      </div>
+    </div>
+    <p style="font-size:13px;color:var(--text-light);line-height:1.8">
+      درجة الخطر تعكس مدى إلحاح التدخل الآن. مؤشر القابلية للتحول يقيس مدى قدرة تركيبتك الحالية على استقبال أثر سريع إذا دخلتَ المسار الصحيح بجدية.
+    </p>`);
+}
+
+function buildTopThreeSection() {
+  const top3 = APP_STATE.rankings.top3;
+  if (!top3 || top3.length < 3) return null;
+  const roles = ['الباب الأكبر لاستنزاف طاقتك', 'يغذّي الأول ويثبّته', 'يجعل الخروج أصعب إذا تُرك'];
+  const cards = top3.map((d, i) => `
+    <div class="top-card">
+      <div class="tc-rank">${['الأول','الثاني','الثالث'][i]}</div>
+      <div class="tc-name">${d.name}</div>
+      <div class="tc-pct">${d.score}%</div>
+      <div class="tc-role">${roles[i]}</div>
+    </div>`).join('');
+  return createBlock('أكثر ٣ أبواب تستهلكك الآن', null, `
+    <div class="top3-grid">${cards}</div>
+    <div class="deep-spiritual" style="margin-top:14px">
+      جاء الأول لأنه أكبر باب مفتوح الآن. جاء الثاني لأنه يمد الأول ويجعله أكثر ثباتًا.
+      والثالث هو الحلقة التي تجعل الخروج من هذا النمط أصعب إذا تُرك بلا مواجهة.
+    </div>`);
+}
+
+function buildAllDimensionsSection() {
+  const bars = APP_STATE.rankings.all.map(d => {
+    const lv = getLevel(d.score);
+    return `
+      <div class="dim-row">
+        <div class="dim-header">
+          <div class="dim-name">${d.name} <span class="dim-level-tag ${lv.tagClass}">${lv.label}</span></div>
+          <div class="dim-pct-num">${d.score}%</div>
+        </div>
+        <div class="dim-track">
+          <div class="dim-bar ${lv.barClass}" style="width:0%" data-w="${d.score}"></div>
+        </div>
+      </div>`;
+  }).join('');
+  return createBlock('الخريطة الكاملة لتشتتك', 'الأبعاد الخمسة مرتّبة', bars + `
+    <p style="font-size:12px;color:var(--text-light);margin-top:20px;line-height:1.75">
+      هذه الخريطة لا تخبرك فقط أين تتعب، بل كيف تتوزع أبواب التشتت داخلك — وهذا التوزيع له معنى في حد ذاته.
+    </p>`);
+}
+
+function buildDeepAnalysisSection() {
+  const blocks = APP_STATE.rankings.top3.map(d => {
+    const dt = TL.dims[d.id];
+    if (!dt) return '';
+    return `
+      <div class="deep-dim-block">
+        <div class="deep-dim-header">
+          <div>
+            <div class="deep-dim-title">${d.name}</div>
+            <div class="deep-dim-subtitle">${dt.subtitle}</div>
+          </div>
+          <div class="deep-dim-pct-big">${d.score}%</div>
+        </div>
+        <div class="deep-section"><div class="deep-section-label">ماذا يعني هذا؟</div><p>${dt.what}</p></div>
+        <div class="deep-section"><div class="deep-section-label">كيف يظهر في حياتك؟</div><p>${dt.how}</p></div>
+        <div class="deep-section"><div class="deep-section-label">لماذا تشكّل عندك بهذه القوة؟</div><p>${dt.why}</p></div>
+        <div class="deep-section"><div class="deep-section-label">ما الذي تخسره إذا استهنتَ به؟</div><p>${dt.danger}</p></div>
+        <div class="deep-spiritual"><strong>الباب الإيماني:</strong> ${dt.spiritual}</div>
+      </div>`;
+  }).join('');
+  return createBlock('قراءة عميقة', 'تفسير أعلى ٣ أبعاد', blocks);
+}
+
+function buildReadinessSection() {
+  const S  = APP_STATE.scores;
+  const rl = APP_STATE.profile.readinessLevel;
+  if (!rl) return null;
+  const ok = (rl.index || 0) >= 4;
+  return createBlock('مستوى الجاهزية للتغيير', null, `
+    <div class="readiness-band">
+      <div class="rb-icon"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+      <div class="rb-info">
+        <div class="rb-caption">مستوى ${rl.index} من ٦</div>
+        <div class="rb-level">${rl.label}</div>
+        <div class="rb-desc">${rl.desc}</div>
+      </div>
+      <div class="rb-pct">${S.readiness}%</div>
+    </div>
+    <div style="margin-top:20px">
+      <p style="font-size:13.5px;color:var(--text-sub);line-height:1.85;margin-bottom:14px">${getLifeStageContext()}</p>
+      <div class="deep-spiritual">
+        <strong>هل رحلة اليوم الواحد مناسبة لك؟</strong>
+        ${ok
+          ? 'نعم — رحلة اليوم الواحد مناسبة لك الآن بشكل مباشر.'
+          : 'رحلة اليوم الواحد يمكن أن تكون البداية التي تمنحك الحسم الذي ينقصك — لا تنتظر حتى تكون "مستعدًا تمامًا".'}
+      </div>
+    </div>`);
+}
+
+function buildWhySection() {
+  const top3 = APP_STATE.rankings.top3 || [];
+  if (top3.length < 3) return null;
+  const [t1, t2, t3] = top3;
+  return createBlock('لماذا ظهرت لك هذه النتيجة؟', null, `
+    <div class="interp-block">
+      <p>ظهرت لك هذه النتيجة لأن نمط إجاباتك يكشف تكرارًا واضحًا في ثلاثة أبواب محددة:
+      <strong>${t1.name}</strong> يسرق الطاقة والوضوح،
+      <strong>${t2.name}</strong> يُثبّت هذا النمط ويجعله أكثر مقاومة للتغيير،
+      و<strong>${t3.name}</strong> يُعقّد الخروج من هذه الدائرة.
+      مع اجتماع هذه الأبواب، يصبح الإحساس بالتيه أعمق من مجرد "عدم تنظيم وقت".</p>
+    </div>`);
+}
+
+function buildPatternsSection() {
+  const P = APP_STATE.profile;
+  if (!P.currentPattern || !P.futurePattern || !P.opStyle || !P.thinkingStyle) return null;
+  return createBlock('نمطك الحالي... والنمط الذي يمكنك أن تصير إليه', null, `
+    <div class="pattern-row">
+      <div class="pattern-card current">
+        <div class="pattern-type">النمط الحالي</div>
+        <div class="pattern-name">${P.currentPattern.name}</div>
+        <div class="pattern-desc">${P.currentPattern.desc}</div>
+      </div>
+      <div class="pattern-card future">
+        <div class="pattern-type">النمط الممكن</div>
+        <div class="pattern-name">${P.futurePattern.name}</div>
+        <div class="pattern-desc">${P.futurePattern.desc}</div>
+      </div>
+    </div>
+    <div class="deep-spiritual">
+      ما أنت عليه الآن ليس حكمًا نهائيًا. هو صورة لما يحدث حين تُترك هذه الأبواب بلا فهم ولا مواجهة.
+      أما إذا أخذتَ هذه القراءة بجدية، فنسختك القادمة يمكن أن تكون مختلفة جذريًا.
+    </div>
+    <div style="margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      <div class="metric-card">
+        <div class="metric-label">كيف تعمل تحت الضغط؟</div>
+        <div class="metric-value" style="font-size:15px">${P.opStyle.name}</div>
+        <div class="metric-sub">${P.opStyle.desc}</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">أسلوب تفكيرك الغالب</div>
+        <div class="metric-value" style="font-size:15px">${P.thinkingStyle.name}</div>
+        <div class="metric-sub">${P.thinkingStyle.desc}</div>
+      </div>
+    </div>`);
+}
+
+function buildInterventionSection() {
+  if (!APP_STATE.profile.interventionPriority || APP_STATE.profile.interventionPriority.length === 0) return null;
+  const reasons = [
+    'هذا الباب هو الأكبر تأثيرًا في يومك الآن — البدء به يُخفف ما بعده تلقائيًا.',
+    'يأتي ثانيًا لأنه يُغذّي الأول — معالجته مباشرة بعد الأول يُسرّع الأثر.',
+    'يأتي ثالثًا لأن معالجة الأولين تُضعفه تدريجيًا — لكن مواجهته مباشرة تُعجّل التحول.',
+  ];
+  const items = APP_STATE.profile.interventionPriority.map((d, i) => `
+    <div class="priority-item">
+      <div class="priority-num">${i + 1}</div>
+      <div>
+        <div class="priority-dim">${d.name}</div>
+        <div class="priority-why">${reasons[i]}</div>
+      </div>
+    </div>`).join('');
+  return createBlock('من أين يجب أن تبدأ؟', 'أولوية التدخل', `
+    <div class="priority-list">${items}</div>
+    <p style="font-size:13px;color:var(--text-light);margin-top:16px;line-height:1.75">
+      البداية الصحيحة ليست دائمًا مع أعلى ألم، بل مع الباب الذي إذا عولج جيدًا خفّف ما بعده.
+    </p>`);
+}
+
+function buildJourneySection() {
+  const key = APP_STATE.scores.readiness >= 60 ? 'high'
+            : APP_STATE.scores.readiness >= 40 ? 'medium' : 'low';
+  return createBlock('الرحلة الأنسب لك الآن', null, `
+    <div class="cta-context">
+      <div class="cta-journey-title">رحلة اليوم الواحد الخاصة بالتشتت</div>
+      <div class="cta-journey-text">${TL.journeys[key]}</div>
+      <div class="cta-context-nara">تجربة سياحة تحولية فريدة — يوم كامل خارج بيئتك المعتادة لإعادة ترتيب ما فيك</div>
+    </div>`);
+}
+
+function buildCTASection() {
+  const rlIndex = APP_STATE.profile.readinessLevel?.index ?? 3;
+  const cta     = getCTAByReadiness(rlIndex);
+  const bookingCTA = CONFIG.BOOKING_URL
+    ? `onclick="window.open('${CONFIG.BOOKING_URL}','_blank')"`
+    : `onclick="alert('سيتم ربط هذا الزر بصفحة الحجز قريبًا.\\n\\n[المطوّر: ضع رابط الحجز في CONFIG.BOOKING_URL]')"`;
+
+  return createBlock(null, null, `
+    <div class="cta-block">
+      <p style="font-size:20px;font-weight:900;color:var(--navy);margin-bottom:12px">${cta.heading}</p>
+      <p style="font-size:14px;color:var(--text-sub);margin-bottom:28px;line-height:1.8;max-width:520px;margin-right:auto;margin-left:auto">${cta.body}</p>
+      <button class="btn btn-cta-main" ${bookingCTA}>
+        أريد أن أبدأ رحلة التخلص من التشتت
+        <svg viewBox="0 0 24 24" style="transform:scaleX(-1)"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </button>
+      <div class="action-row">
+        ${CONFIG.ENABLE_PDF ? `
+        <button class="btn btn-ghost" onclick="downloadPDF()" style="font-size:13px;padding:12px 24px">
+          <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          حفظ النتيجة PDF
+        </button>` : ''}
+        <a href="${CONFIG.TELEGRAM_URL}" target="_blank" rel="noopener"
+           class="btn btn-ghost-light"
+           style="text-decoration:none;background:var(--navy);color:rgba(255,255,255,.7);font-size:13px;padding:12px 24px">
+          <svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z"/></svg>
+          انضم إلى قناة محاربة التشتت
+        </a>
+      </div>
+      <p style="font-size:11px;color:var(--grey-3);margin-top:16px">
+        القناة مخصصة لمشاركة أدوات ومفاتيح عملية لمحاربة التشتت واستعادة المركزية
+      </p>
+    </div>`);
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   SECTION 14 ▸ PDF EXPORT ENGINE
+   الطريقة الصحيحة: بناء HTML كـ string كامل مستقل بنفسه
+   ثم تمريره لـ html2pdf مباشرةً — بدون DOM container مخفي
+──────────────────────────────────────────────────────────────────── */
+
+function downloadPDF() {
+  if (!CONFIG.ENABLE_PDF) return;
+  if (typeof html2pdf === 'undefined') {
+    alert('جارٍ تحميل مكتبة PDF... يرجى المحاولة مرة أخرى بعد لحظة.');
+    return;
+  }
+
+  const U  = APP_STATE.user;
+  const S  = APP_STATE.scores;
+  const P  = APP_STATE.profile;
+  const R  = APP_STATE.rankings;
+  const dn = getDisplayName();
+  const fileName = `${CONFIG.PDF_FILE_PREFIX}-${(U.nickname || U.fullName || 'تقرير').replace(/\s+/g, '-')}.pdf`;
+
+  /* ── دالة مساعدة لبناء شريط نسبة مئوية ── */
+  function pdfBar(score, color) {
+    const w = Math.max(2, score);
+    return `
+      <table width="100%" cellpadding="0" cellspacing="0" style="margin-top:6px">
+        <tr>
+          <td width="${w}%" style="background:${color};height:6px;border-radius:3px 0 0 3px"></td>
+          <td width="${100-w}%" style="background:#EDEAE3;height:6px;border-radius:0 3px 3px 0"></td>
+        </tr>
+      </table>`;
+  }
+
+  /* ── مساعد لعنوان قسم ── */
+  function pdfSection(label) {
+    return `<p style="font-size:10px;font-weight:700;letter-spacing:.18em;color:#C9A844;margin:0 0 16px;text-transform:uppercase;border-bottom:1px solid #EDEAE3;padding-bottom:8px">${label}</p>`;
+  }
+
+  /* ── بناء أسطر الأبعاد الخمسة ── */
+  const dimColors = { limited:'#2E8B57', hidden:'#A07828', clear:'#D4680A', high:'#C04040', critical:'#A02020' };
+  const dimsRows = R.all.map(d => {
+    const lv = getLevel(d.score);
+    const c  = dimColors[lv.key] || '#888';
+    return `
+      <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:14px">
+        <tr>
+          <td style="font-size:13px;font-weight:700;color:#1A1612">${d.name}</td>
+          <td align="left" style="font-size:12px;font-weight:900;color:${c};white-space:nowrap">
+            ${d.score}%&nbsp;&nbsp;<span style="font-size:10px;background:${c}18;color:${c};padding:2px 8px;border-radius:4px">${lv.label}</span>
+          </td>
+        </tr>
+        <tr><td colspan="2">${pdfBar(d.score, c)}</td></tr>
+      </table>`;
+  }).join('');
+
+  /* ── أولوية التدخل ── */
+  const priorities = P.interventionPriority.map((d, i) => `
+    <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:10px;background:#F9F8F5;border-radius:6px">
+      <tr>
+        <td width="36" style="padding:12px 0 12px 12px;vertical-align:middle">
+          <div style="width:26px;height:26px;background:#C9A844;border-radius:50%;text-align:center;line-height:26px;font-size:13px;font-weight:900;color:#0D1B2A">${i+1}</div>
+        </td>
+        <td style="padding:12px;font-size:13px;font-weight:700;color:#1A1612;vertical-align:middle">${d.name}</td>
+      </tr>
+    </table>`).join('');
+
+  /* ══════════════════════════════════════════════
+     HTML المستقل الكامل للـ PDF
+     يستخدم table-based layout بدلاً من flexbox/grid
+     لأن html2canvas يدعم tables بشكل أفضل
+  ══════════════════════════════════════════════ */
+  const htmlContent = `<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8"/>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet"/>
+<style>
+  * { box-sizing:border-box; margin:0; padding:0 }
+  body { font-family:'Tajawal',Tahoma,Arial,sans-serif; direction:rtl; background:#fff; color:#1A1612; }
+  .page { width:595px; margin:0 auto; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ══ غلاف ══ -->
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#0D1B2A;margin-bottom:0">
+    <tr><td style="padding:52px 48px 44px;text-align:center">
+      <p style="font-size:10px;letter-spacing:.2em;color:rgba(255,255,255,.35);margin-bottom:16px">
+        ${CONFIG.BRAND_NAME} · تجربة تشخيصية فاخرة
+      </p>
+      <p style="font-size:28px;font-weight:900;color:#fff;margin-bottom:6px">اختبار بصمة التشتت</p>
+      <p style="font-size:12px;color:rgba(255,255,255,.38);margin-bottom:0">تقرير شخصي · ${CONFIG.BRAND_YEAR}</p>
+      <table width="48" cellpadding="0" cellspacing="0" style="margin:24px auto;"><tr><td style="height:1px;background:#C9A844"></td></tr></table>
+      <p style="font-size:14px;color:#C9A844;font-style:italic;margin-bottom:6px">${P.nickname}</p>
+      <p style="font-size:22px;font-weight:900;color:#fff;margin-bottom:0">${dn}</p>
+    </td></tr>
+  </table>
+
+  <!-- ══ رسالة افتتاحية ══ -->
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#F9F8F5;border-bottom:1px solid #EDEAE3">
+    <tr><td style="padding:32px 48px">
+      <p style="font-size:12px;color:#6E6B65;line-height:1.85;font-style:italic">
+        هذا التقرير ليس حكمًا عليك، بل مرآة تساعدك على أن ترى بوضوح ما ربما شعرتَ به طويلًا دون أن تُسمّيه.
+        اقرأه بهدوء، وصدّق أن وضوح البداية من أعظم أبواب التغيير.
+      </p>
+    </td></tr>
+  </table>
+
+  <!-- ══ المؤشرات الرئيسية ══ -->
+  <table width="100%" cellpadding="0" cellspacing="0" style="border-bottom:1px solid #EDEAE3">
+    <tr><td style="padding:32px 48px">
+      ${pdfSection('المؤشرات الرئيسية')}
+      <table width="100%" cellpadding="0" cellspacing="0">
+        <tr>
+          <!-- مؤشر التشتت الكلي -->
+          <td width="33%" style="padding:20px;background:#F3F0E8;border-radius:8px;text-align:center;vertical-align:top">
+            <p style="font-size:10px;color:#8A8680;margin-bottom:8px;letter-spacing:.1em">مؤشر التشتت الكلي</p>
+            <p style="font-size:42px;font-weight:900;color:#0D1B2A;line-height:1;margin-bottom:6px">${S.overall}%</p>
+            <p style="font-size:11px;color:#8A8680">${getLevel(S.overall).label}</p>
+          </td>
+          <td width="2%" style="background:#fff"></td>
+          <!-- درجة الخطر -->
+          <td width="31%" style="padding:20px;background:#FBF5DC;border-radius:8px;text-align:center;vertical-align:top">
+            <p style="font-size:10px;color:#A07828;margin-bottom:8px;letter-spacing:.1em">درجة الخطر</p>
+            <p style="font-size:42px;font-weight:900;color:#8C6B22;line-height:1;margin-bottom:6px">${S.risk}%</p>
+            <p style="font-size:11px;color:#A07828">${getLevel(S.risk).label}</p>
+          </td>
+          <td width="2%" style="background:#fff"></td>
+          <!-- القابلية للتحول -->
+          <td width="32%" style="padding:20px;background:#E8F5EE;border-radius:8px;text-align:center;vertical-align:top">
+            <p style="font-size:10px;color:#1E6B45;margin-bottom:8px;letter-spacing:.1em">القابلية للتحول</p>
+            <p style="font-size:42px;font-weight:900;color:#2E8B57;line-height:1;margin-bottom:6px">${S.transformability}%</p>
+            <p style="font-size:11px;color:#2E8B57">
+              ${S.transformability >= 70 ? 'عالية جدًا' : S.transformability >= 55 ? 'جيدة' : S.transformability >= 40 ? 'واعدة' : 'ناشئة'}
+            </p>
+          </td>
+        </tr>
+      </table>
+    </td></tr>
+  </table>
+
+  <!-- ══ الأبعاد الخمسة ══ -->
+  <table width="100%" cellpadding="0" cellspacing="0" style="border-bottom:1px solid #EDEAE3">
+    <tr><td style="padding:32px 48px">
+      ${pdfSection('الأبعاد الخمسة مرتّبة')}
+      ${dimsRows}
+    </td></tr>
+  </table>
+
+  <!-- ══ الجاهزية ══ -->
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#0D1B2A;border-bottom:1px solid #162435">
+    <tr><td style="padding:32px 48px">
+      <p style="font-size:10px;font-weight:700;letter-spacing:.18em;color:rgba(201,168,68,.7);margin-bottom:14px;text-transform:uppercase">مستوى الجاهزية للتغيير</p>
+      <table width="100%" cellpadding="0" cellspacing="0">
+        <tr>
+          <td style="vertical-align:top">
+            <p style="font-size:36px;font-weight:900;color:#E8C96A;line-height:1;margin-bottom:8px">${S.readiness}%</p>
+            <p style="font-size:14px;font-weight:900;color:#fff;margin-bottom:4px">${P.readinessLevel.label}</p>
+            <p style="font-size:11px;color:rgba(255,255,255,.4)">مستوى ${P.readinessLevel.index} من ٦</p>
+          </td>
+          <td width="20" style="background:transparent"></td>
+          <td style="vertical-align:top;border-right:1px solid rgba(201,168,68,.2);padding-right:20px">
+            <p style="font-size:12px;color:rgba(255,255,255,.5);line-height:1.75">${P.readinessLevel.desc}</p>
+          </td>
+        </tr>
+      </table>
+    </td></tr>
+  </table>
+
+  <!-- ══ النمط الحالي والممكن ══ -->
+  <table width="100%" cellpadding="0" cellspacing="0" style="border-bottom:1px solid #EDEAE3">
+    <tr><td style="padding:32px 48px">
+      ${pdfSection('نمطك الحالي والنمط الممكن')}
+      <table width="100%" cellpadding="0" cellspacing="0">
+        <tr>
+          <td width="49%" style="padding:18px;background:#F3F0E8;border-radius:8px;border-right:3px solid #D8D4CB;vertical-align:top">
+            <p style="font-size:10px;font-weight:700;color:#8A8680;margin-bottom:8px;letter-spacing:.1em">النمط الحالي</p>
+            <p style="font-size:15px;font-weight:900;color:#1A1612;margin-bottom:6px">${P.currentPattern.name}</p>
+            <p style="font-size:11px;color:#6E6B65;line-height:1.6">${P.currentPattern.desc}</p>
+          </td>
+          <td width="2%" style="background:#fff"></td>
+          <td width="49%" style="padding:18px;background:#FBF5DC;border-radius:8px;border-right:3px solid #C9A844;vertical-align:top">
+            <p style="font-size:10px;font-weight:700;color:#A07828;margin-bottom:8px;letter-spacing:.1em">النمط الممكن</p>
+            <p style="font-size:15px;font-weight:900;color:#8C6B22;margin-bottom:6px">${P.futurePattern.name}</p>
+            <p style="font-size:11px;color:#6E6B65;line-height:1.6">${P.futurePattern.desc}</p>
+          </td>
+        </tr>
+      </table>
+      <table width="100%" cellpadding="0" cellspacing="0" style="margin-top:12px">
+        <tr>
+          <td width="49%" style="padding:12px 14px;background:#F9F8F5;border:1px solid #EDEAE3;border-radius:6px;vertical-align:top">
+            <p style="font-size:10px;color:#A8A49C;margin-bottom:4px;letter-spacing:.06em">كيف تعمل تحت الضغط</p>
+            <p style="font-size:13px;font-weight:700;color:#1A1612">${P.opStyle.name}</p>
+          </td>
+          <td width="2%" style="background:#fff"></td>
+          <td width="49%" style="padding:12px 14px;background:#F9F8F5;border:1px solid #EDEAE3;border-radius:6px;vertical-align:top">
+            <p style="font-size:10px;color:#A8A49C;margin-bottom:4px;letter-spacing:.06em">أسلوب التفكير الغالب</p>
+            <p style="font-size:13px;font-weight:700;color:#1A1612">${P.thinkingStyle.name}</p>
+          </td>
+        </tr>
+      </table>
+    </td></tr>
+  </table>
+
+  <!-- ══ أولوية التدخل ══ -->
+  <table width="100%" cellpadding="0" cellspacing="0" style="border-bottom:1px solid #EDEAE3">
+    <tr><td style="padding:32px 48px">
+      ${pdfSection('من أين تبدأ؟ — أولوية التدخل')}
+      ${priorities}
+      <p style="font-size:11px;color:#8A8680;margin-top:12px;line-height:1.7">
+        البداية الصحيحة ليست دائمًا مع أعلى ألم، بل مع الباب الذي إذا عولج جيدًا خفّف ما بعده.
+      </p>
+    </td></tr>
+  </table>
+
+  <!-- ══ رسالة ختامية ══ -->
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#F9F8F5">
+    <tr><td style="padding:40px 48px;text-align:center">
+      <p style="font-size:13px;color:#4A4740;line-height:1.9;font-style:italic;margin-bottom:16px">
+        الطريق لا يبدأ حين تعرف كل شيء،<br>
+        بل حين ترى ما يكفي لتبدأ أول خطوة بصدق.<br>
+        وإن كانت هذه القراءة قد لامستك، فلا تُطفئها بالتأجيل.
+      </p>
+      <p style="font-size:10px;color:#C9A844;font-weight:700;letter-spacing:.12em">${CONFIG.BRAND_NAME} · ${CONFIG.TELEGRAM_URL}</p>
+    </td></tr>
+  </table>
+
+</div>
+</body>
+</html>`;
+
+  /* ── تصدير PDF من HTML string مباشرةً ── */
+  const opt = {
+    margin:      [8, 8, 8, 8],
+    filename:    fileName,
+    image:       { type: 'jpeg', quality: 0.97 },
+    html2canvas: {
+      scale:           2,
+      useCORS:         true,
+      letterRendering: true,
+      backgroundColor: '#ffffff',
+      logging:         false,
+    },
+    jsPDF: {
+      unit:        'mm',
+      format:      'a4',
+      orientation: 'portrait',
+    },
+  };
+
+  html2pdf().set(opt).from(htmlContent, 'string').save();
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   SECTION 15 ▸ FUTURE HOOKS (جاهزة للتطوير اللاحق)
+──────────────────────────────────────────────────────────────────── */
+
+/**
+ * إرسال النتيجة للبريد الإلكتروني
+ * TODO: اربط بخدمة بريد (Mailchimp / SendGrid / EmailOctopus)
+ * فعّل CONFIG.ENABLE_EMAIL ثم أضف منطق الإرسال هنا
+ */
+function sendResultByEmail() {
+  if (!CONFIG.ENABLE_EMAIL) return;
+  const data = {
+    email:   APP_STATE.user.email,
+    name:    APP_STATE.user.fullName,
+    score:   APP_STATE.scores.overall,
+    pattern: APP_STATE.profile.currentPattern?.name,
+  };
+  console.log('[بصمة التشتت | HOOK] sendResultByEmail:', data);
+}
+
+/**
+ * تحليل الإحصاءات والتتبع
+ * TODO: اربط بـ Google Analytics 4 / Mixpanel / Plausible
+ * فعّل CONFIG.ENABLE_ANALYTICS ثم أضف منطق الإرسال هنا
+ */
+function trackAnalytics(event, props) {
+  if (!CONFIG.ENABLE_ANALYTICS) return;
+  console.log('[بصمة التشتت | ANALYTICS]', event, props);
+}
+
+/**
+ * تحسين التقرير بالذكاء الاصطناعي
+ * TODO: اربط بـ Claude API أو GPT لتوليد تحليل أعمق مخصص
+ */
+async function enhanceReportWithAI() {
+  console.log('[بصمة التشتت | HOOK] enhanceReportWithAI — ready to integrate');
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   SECTION 16 ▸ INITIALIZATION
+──────────────────────────────────────────────────────────────────── */
+
+function init() {
+  /**
+   * اختصارات لوحة المفاتيح في شاشة الأسئلة.
+   *
+   * الأرقام 1-5: تحدّث الإجابة فقط (بدون إعادة render — حفاظًا على التوقيت).
+   * ArrowLeft / Enter: السؤال التالي.
+   * ArrowRight: السؤال السابق.
+   */
+  document.addEventListener('keydown', e => {
+    if (!document.getElementById('screen-questions').classList.contains('active')) return;
+
+    // أرقام 1-5: تحديث الإجابة + تحديث UI بدون إعادة render كاملة
+    const num = parseInt(e.key, 10);
+    if (num >= 1 && num <= 5) {
+      e.preventDefault();
+      const idx  = APP_STATE.currentQ;
+      APP_STATE.answers[idx] = num;
+      // تحديث حالة الاختيار في الـ DOM مباشرةً بدون re-render
+      document.querySelectorAll('.q-opt').forEach((el, i) =>
+        el.classList.toggle('selected', i + 1 === num)
+      );
+      document.getElementById('q-err').classList.remove('show');
+      return;
+    }
+
+    // سهم يسار أو Enter: التالي
+    if (e.key === 'ArrowLeft' || e.key === 'Enter') {
+      e.preventDefault();
+      nextQ();
+      return;
+    }
+
+    // سهم يمين: السابق
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      prevQ();
+    }
+  });
+
+  goTo('screen-welcome');
+
+  console.log(
+    `%c بصمة التشتت — ${CONFIG.BRAND_NAME} %c v2.1 `,
+    'background:#0D1B2A;color:#C9A844;font-weight:700;padding:4px 8px',
+    'background:#C9A844;color:#0D1B2A;font-weight:700;padding:4px 8px'
+  );
+  console.log('[بصمة التشتت] Google Sheets:', CONFIG.APPS_SCRIPT_URL ? 'URL configured ✅' : 'not connected (set CONFIG.APPS_SCRIPT_URL)');
+}
+
+init();
+</script>
+</body>
+</html>
